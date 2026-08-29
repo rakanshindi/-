@@ -623,11 +623,11 @@ font-size:9px
 input,
 select{
 height:27px;
-font-size:9.5px
+font-size:16px
 }
 
 textarea{
-font-size:9.5px
+font-size:16px
 }
 
 button{
@@ -1476,6 +1476,47 @@ placeholder="أدخل العنوان الوطني أو الصق رابط قوق�
 <div class="field">
 
 <label>
+عدد المصاعد في كامل العقار
+</label>
+
+<select name="elevators">
+
+<option value="">اختر</option>
+<option>لا يوجد</option>
+<option>1</option>
+<option>2</option>
+<option>3</option>
+<option>4</option>
+<option>5</option>
+<option>6</option>
+<option>7</option>
+<option>8</option>
+<option>9</option>
+<option>10</option>
+
+</select>
+
+</div>
+
+<div class="field">
+
+<label>
+عدد المواقف في كامل العقار
+</label>
+
+<input
+name="parking"
+type="number"
+min="0"
+inputmode="numeric"
+placeholder="إذا لا يوجد اكتب 0"
+>
+
+</div>
+
+<div class="field">
+
+<label>
 عدد الأدوار كاملة <span class="req">*</span>
 </label>
 
@@ -1758,13 +1799,13 @@ type="button"
 class="save-btn"
 id="saveImageBtn"
 >
-حفظ الصورة
+حفظ الطلبات في صورة
 </button>
 
 </div>
 
 <p class="note">
-سيتم تجهيز الرسالة تلقائياً وتنسيق كافة البيانات للإرسال.
+سيتم تجهيز صورة للطلب مع العلامة المائية وحفظها على جهازك.
 </p>
 
 </section>
@@ -1923,21 +1964,53 @@ let unitCounter=0;
 const MAX_UNITS=15;
 
 /* =========================================================
+   منع القيم السالبة
+========================================================= */
+
+form.addEventListener(
+"input",
+function(e){
+
+if(
+e.target &&
+e.target.type==="number" &&
+e.target.value!=="" &&
+Number(e.target.value)<0
+){
+
+e.target.value="0";
+
+}
+
+}
+);
+
+/* =========================================================
    التاريخ
 ========================================================= */
 
 function todayDate(){
+
 const d=new Date();
-return new Date(d.getFullYear(),d.getMonth(),d.getDate());
+
+return new Date(
+d.getFullYear(),
+d.getMonth(),
+d.getDate()
+);
+
 }
 
 function dateKey(d){
+
 return d.getFullYear()+"-"+
 String(d.getMonth()+1).padStart(2,"0")+"-"+
 String(d.getDate()).padStart(2,"0");
+
 }
 
 function parseDate(value){
+
 if(!value)return null;
 
 const p=value.split("-");
@@ -1949,20 +2022,32 @@ Number(p[0]),
 Number(p[1])-1,
 Number(p[2])
 );
+
 }
 
 function addDays(date,days){
+
 const d=new Date(date);
-d.setDate(d.getDate()+days);
+
+d.setDate(
+d.getDate()+days
+);
+
 return d;
+
 }
 
 function addMonths(date,months){
+
 const d=new Date(date);
+
 const day=d.getDate();
 
 d.setDate(1);
-d.setMonth(d.getMonth()+months);
+
+d.setMonth(
+d.getMonth()+months
+);
 
 const last=new Date(
 d.getFullYear(),
@@ -1970,23 +2055,32 @@ d.getMonth()+1,
 0
 ).getDate();
 
-d.setDate(Math.min(day,last));
+d.setDate(
+Math.min(day,last)
+);
 
 return d;
+
 }
 
 function daysBetween(a,b){
+
 return Math.round(
 (b-a)/(1000*60*60*24)
 );
+
 }
 
 function hijriToJulianDay(year,month,day){
 
-return Math.floor((11*year+3)/30)
+return Math.floor(
+(11*year+3)/30
+)
 +354*year
 +30*month
--Math.floor((month-1)/2)
+-Math.floor(
+(month-1)/2
+)
 +day
 +1948440
 -385;
@@ -1996,23 +2090,42 @@ return Math.floor((11*year+3)/30)
 function julianDayToGregorian(jd){
 
 let l=jd+68569;
-let n=Math.floor((4*l)/146097);
 
-l=l-Math.floor((146097*n+3)/4);
+let n=Math.floor(
+(4*l)/146097
+);
 
-let i=Math.floor((4000*(l+1))/1461001);
+l=l-
+Math.floor(
+(146097*n+3)/4
+);
 
-l=l-Math.floor((1461*i)/4)+31;
+let i=Math.floor(
+(4000*(l+1))/1461001
+);
 
-let j=Math.floor((80*l)/2447);
+l=l-
+Math.floor(
+(1461*i)/4
+)+31;
 
-let day=l-Math.floor((2447*j)/80);
+let j=Math.floor(
+(80*l)/2447
+);
+
+let day=
+l-
+Math.floor(
+(2447*j)/80
+);
 
 l=Math.floor(j/11);
 
-let month=j+2-12*l;
+let month=
+j+2-12*l;
 
-let year=100*(n-49)+i+l;
+let year=
+100*(n-49)+i+l;
 
 return new Date(
 year,
@@ -2026,7 +2139,8 @@ function gregorianToHijri(date){
 
 try{
 
-const formatter=new Intl.DateTimeFormat(
+const formatter=
+new Intl.DateTimeFormat(
 "en-US-u-ca-islamic-umalqura",
 {
 year:"numeric",
@@ -2035,22 +2149,32 @@ day:"numeric"
 }
 );
 
-const parts=formatter.formatToParts(date);
+const parts=
+formatter.formatToParts(date);
 
 const res={};
 
 parts.forEach(p=>{
 
 if(p.type==="year"){
-res.year=parseInt(p.value,10);
+
+res.year=
+parseInt(p.value,10);
+
 }
 
 if(p.type==="month"){
-res.month=parseInt(p.value,10);
+
+res.month=
+parseInt(p.value,10);
+
 }
 
 if(p.type==="day"){
-res.day=parseInt(p.value,10);
+
+res.day=
+parseInt(p.value,10);
+
 }
 
 });
@@ -2059,59 +2183,111 @@ return res;
 
 }catch(e){
 
-let year=date.getFullYear();
-let month=date.getMonth()+1;
-let day=date.getDate();
+let year=
+date.getFullYear();
+
+let month=
+date.getMonth()+1;
+
+let day=
+date.getDate();
 
 let jd=
 Math.floor(
-(1461*(year+4800+Math.floor((month-14)/12)))/4
+(1461*
+(year+4800+
+Math.floor((month-14)/12))
+)/4
 )
 +
 Math.floor(
-(367*(month-2-12*(Math.floor((month-14)/12))))/12
+(367*
+(month-2-
+12*
+Math.floor((month-14)/12))
+)/12
 )
 -
 Math.floor(
-(3*(Math.floor((year+4900+Math.floor((month-14)/12))/100)))/4
+(3*
+Math.floor(
+(year+4900+
+Math.floor((month-14)/12))/100
+)
+)/4
 )
 +
 day
 -
 32075;
 
-let l=jd-1948440+10632;
+let l=
+jd-1948440+10632;
 
-let n=Math.floor((l-1)/10631);
+let n=
+Math.floor(
+(l-1)/10631
+);
 
-l=l-10631*n+354;
+l=
+l-10631*n+354;
 
 let j=
-(Math.floor((10985-l)/5316))
+(
+Math.floor(
+(10985-l)/5316
+)
+)
 *
-(Math.floor((50*l)/17719))
+(
+Math.floor(
+(50*l)/17719
+)
+)
 +
-(Math.floor(l/5670))
+(
+Math.floor(l/5670)
+)
 *
-(Math.floor((43*l)/15238));
+(
+Math.floor(
+(43*l)/15238
+)
+);
 
 l=
 l-
-(Math.floor((30-j)/15))
+(
+Math.floor((30-j)/15)
+)
 *
-(Math.floor((17719*j)/50))
+(
+Math.floor((17719*j)/50)
+)
 -
-(Math.floor(j/16))
+(
+Math.floor(j/16)
+)
 *
-(Math.floor((15238*j)/43))
+(
+Math.floor((15238*j)/43)
+)
 +
 29;
 
-let m=Math.floor((24*l)/709);
+let m=
+Math.floor(
+(24*l)/709
+);
 
-let d=l-Math.floor((709*m)/24);
+let d=
+l-
+Math.floor(
+(709*m)/24
+);
 
-let y=30*n+j-30;
+let y=
+30*n+j-30;
 
 return{
 year:y,
@@ -2123,37 +2299,54 @@ day:d
 
 }
 
-function hijriToGregorian(hYear,hMonth,hDay){
+function hijriToGregorian(
+hYear,
+hMonth,
+hDay
+){
 
-let jd=hijriToJulianDay(
+let jd=
+hijriToJulianDay(
 hYear,
 hMonth,
 hDay
 );
 
-let gDate=julianDayToGregorian(jd);
+let gDate=
+julianDayToGregorian(jd);
 
-for(let offset=-2;offset<=2;offset++){
+for(
+let offset=-2;
+offset<=2;
+offset++
+){
 
-let checkDate=new Date(
+let checkDate=
+new Date(
 gDate.getFullYear(),
 gDate.getMonth(),
 gDate.getDate()+offset
 );
 
-let h=gregorianToHijri(checkDate);
+let h=
+gregorianToHijri(
+checkDate
+);
 
 if(
 h.year===hYear &&
 h.month===hMonth &&
 h.day===hDay
 ){
+
 return checkDate;
+
 }
 
 }
 
 return gDate;
+
 }
 
 const hijriMonths=[
@@ -2215,11 +2408,13 @@ day:"numeric"
 
 function getDateDisplay(target){
 
-const input=document.querySelector(
+const input=
+document.querySelector(
 '[name="'+target+'"]'
 );
 
-const box=document.querySelector(
+const box=
+document.querySelector(
 '[data-date-target="'+target+'"]'
 );
 
@@ -2227,19 +2422,25 @@ if(!input || !box)return;
 
 if(!input.value){
 
-box.textContent="اختر التاريخ";
+box.textContent=
+"اختر التاريخ";
 
-box.classList.add("placeholder");
+box.classList.add(
+"placeholder"
+);
 
 return;
 
 }
 
-const d=parseDate(input.value);
+const d=
+parseDate(input.value);
 
 if(!d)return;
 
-const state=dateStates[target]||{
+const state=
+dateStates[target]||
+{
 mode:"hijri"
 };
 
@@ -2250,7 +2451,9 @@ formatHijri(d)
 :
 formatGregorian(d);
 
-box.classList.remove("placeholder");
+box.classList.remove(
+"placeholder"
+);
 
 }
 
@@ -2258,23 +2461,29 @@ box.classList.remove("placeholder");
    التقويم
 ========================================================= */
 
-document.querySelectorAll(
+document
+.querySelectorAll(
 "[data-calendar-target]"
-).forEach(btn=>{
+)
+.forEach(btn=>{
 
-const target=btn.dataset.calendarTarget;
+const target=
+btn.dataset.calendarTarget;
 
 dateStates[target]={
 mode:"hijri"
 };
 
-btn.textContent="التحويل للميلادي";
+btn.textContent=
+"التحويل للميلادي";
 
 });
 
-document.querySelectorAll(
+document
+.querySelectorAll(
 "[data-date-target]"
-).forEach(box=>{
+)
+.forEach(box=>{
 
 box.addEventListener(
 "click",
@@ -2289,9 +2498,11 @@ this.dataset.dateTarget
 
 });
 
-document.querySelectorAll(
+document
+.querySelectorAll(
 ".calendar-switch"
-).forEach(btn=>{
+)
+.forEach(btn=>{
 
 btn.addEventListener(
 "click",
@@ -2299,9 +2510,12 @@ function(e){
 
 e.preventDefault();
 
-const target=this.dataset.calendarTarget;
+const target=
+this.dataset.calendarTarget;
 
-const state=dateStates[target]||{
+const state=
+dateStates[target]||
+{
 mode:"hijri"
 };
 
@@ -2312,7 +2526,8 @@ state.mode==="hijri"
 :
 "hijri";
 
-dateStates[target]=state;
+dateStates[target]=
+state;
 
 this.textContent=
 state.mode==="hijri"
@@ -2330,15 +2545,20 @@ getDateDisplay(target);
 
 function openCalendar(target){
 
-activeCalendarTarget=target;
+activeCalendarTarget=
+target;
 
-const state=dateStates[target]||{
+const state=
+dateStates[target]||
+{
 mode:"hijri"
 };
 
-activeCalendarMode=state.mode;
+activeCalendarMode=
+state.mode;
 
-const input=document.querySelector(
+const input=
+document.querySelector(
 '[name="'+target+'"]'
 );
 
@@ -2351,17 +2571,28 @@ todayDate();
 
 if(activeCalendarMode==="hijri"){
 
-const h=gregorianToHijri(d);
+const h=
+gregorianToHijri(d);
 
-calendarView.year=h.year;
-calendarView.month=h.month;
-calendarView.day=h.day;
+calendarView.year=
+h.year;
+
+calendarView.month=
+h.month;
+
+calendarView.day=
+h.day;
 
 }else{
 
-calendarView.year=d.getFullYear();
-calendarView.month=d.getMonth()+1;
-calendarView.day=d.getDate();
+calendarView.year=
+d.getFullYear();
+
+calendarView.month=
+d.getMonth()+1;
+
+calendarView.day=
+d.getDate();
 
 }
 
@@ -2403,18 +2634,35 @@ this.classList.remove("active");
 
 function hijriMonthDays(y,m){
 
-let first=hijriToGregorian(y,m,1);
+let first=
+hijriToGregorian(
+y,
+m,
+1
+);
 
 let next=
 m===12
 ?
-hijriToGregorian(y+1,1,1)
+hijriToGregorian(
+y+1,
+1,
+1
+)
 :
-hijriToGregorian(y,m+1,1);
+hijriToGregorian(
+y,
+m+1,
+1
+);
 
 if(!first || !next)return 30;
 
-let diff=daysBetween(first,next);
+let diff=
+daysBetween(
+first,
+next
+);
 
 return(
 diff>=29 &&
@@ -2429,103 +2677,199 @@ diff
 
 function renderCalendar(){
 
-const title=document.getElementById("calendarTitle");
-const days=document.getElementById("calendarDays");
+const title=
+document.getElementById(
+"calendarTitle"
+);
 
-const daySelect=document.getElementById("calDay");
-const monthSelect=document.getElementById("calMonth");
-const yearSelect=document.getElementById("calYear");
+const days=
+document.getElementById(
+"calendarDays"
+);
+
+const daySelect=
+document.getElementById(
+"calDay"
+);
+
+const monthSelect=
+document.getElementById(
+"calMonth"
+);
+
+const yearSelect=
+document.getElementById(
+"calYear"
+);
 
 days.innerHTML="";
+
 daySelect.innerHTML="";
+
 monthSelect.innerHTML="";
+
 yearSelect.innerHTML="";
 
 if(activeCalendarMode==="hijri"){
 
-title.textContent="التاريخ الهجري";
+title.textContent=
+"التاريخ الهجري";
 
-for(let i=1;i<=12;i++){
+for(
+let i=1;
+i<=12;
+i++
+){
 
-const opt=document.createElement("option");
+const opt=
+document.createElement(
+"option"
+);
 
 opt.value=i;
-opt.textContent=hijriMonths[i-1];
 
-if(i===calendarView.month){
+opt.textContent=
+hijriMonths[i-1];
+
+if(
+i===calendarView.month
+){
+
 opt.selected=true;
-}
-
-monthSelect.appendChild(opt);
 
 }
 
-for(let y=1350;y<=1500;y++){
+monthSelect.appendChild(
+opt
+);
 
-const opt=document.createElement("option");
+}
+
+for(
+let y=1350;
+y<=1500;
+y++
+){
+
+const opt=
+document.createElement(
+"option"
+);
 
 opt.value=y;
+
 opt.textContent=y;
 
-if(y===calendarView.year){
+if(
+y===calendarView.year
+){
+
 opt.selected=true;
-}
-
-yearSelect.appendChild(opt);
 
 }
 
-const total=hijriMonthDays(
+yearSelect.appendChild(
+opt
+);
+
+}
+
+const total=
+hijriMonthDays(
 calendarView.year,
 calendarView.month
 );
 
-for(let i=1;i<=total;i++){
+for(
+let i=1;
+i<=total;
+i++
+){
 
-const opt=document.createElement("option");
+const opt=
+document.createElement(
+"option"
+);
 
 opt.value=i;
+
 opt.textContent=i;
 
-if(i===calendarView.day){
+if(
+i===calendarView.day
+){
+
 opt.selected=true;
+
 }
 
-daySelect.appendChild(opt);
+daySelect.appendChild(
+opt
+);
 
 }
 
 }else{
 
-title.textContent="التاريخ الميلادي";
+title.textContent=
+"التاريخ الميلادي";
 
-for(let i=1;i<=12;i++){
+for(
+let i=1;
+i<=12;
+i++
+){
 
-const opt=document.createElement("option");
+const opt=
+document.createElement(
+"option"
+);
 
 opt.value=i;
-opt.textContent=gregorianMonths[i-1];
 
-if(i===calendarView.month){
+opt.textContent=
+gregorianMonths[i-1];
+
+if(
+i===calendarView.month
+){
+
 opt.selected=true;
-}
-
-monthSelect.appendChild(opt);
 
 }
 
-for(let y=1950;y<=2100;y++){
+monthSelect.appendChild(
+opt
+);
 
-const opt=document.createElement("option");
+}
+
+for(
+let y=1950;
+y<=2100;
+y++
+){
+
+const opt=
+document.createElement(
+"option"
+);
 
 opt.value=y;
+
 opt.textContent=y;
 
-if(y===calendarView.year){
+if(
+y===calendarView.year
+){
+
 opt.selected=true;
+
 }
 
-yearSelect.appendChild(opt);
+yearSelect.appendChild(
+opt
+);
 
 }
 
@@ -2536,18 +2880,32 @@ calendarView.month,
 0
 ).getDate();
 
-for(let i=1;i<=total;i++){
+for(
+let i=1;
+i<=total;
+i++
+){
 
-const opt=document.createElement("option");
+const opt=
+document.createElement(
+"option"
+);
 
 opt.value=i;
+
 opt.textContent=i;
 
-if(i===calendarView.day){
+if(
+i===calendarView.day
+){
+
 opt.selected=true;
+
 }
 
-daySelect.appendChild(opt);
+daySelect.appendChild(
+opt
+);
 
 }
 
@@ -2555,7 +2913,9 @@ daySelect.appendChild(opt);
 
 let firstGregorian;
 
-if(activeCalendarMode==="hijri"){
+if(
+activeCalendarMode==="hijri"
+){
 
 firstGregorian=
 hijriToGregorian(
@@ -2575,15 +2935,26 @@ calendarView.month-1,
 
 }
 
-const startDay=firstGregorian.getDay();
+const startDay=
+firstGregorian.getDay();
 
-for(let i=0;i<startDay;i++){
+for(
+let i=0;
+i<startDay;
+i++
+){
 
-const empty=document.createElement("div");
+const empty=
+document.createElement(
+"div"
+);
 
-empty.className="calendar-day empty";
+empty.className=
+"calendar-day empty";
 
-days.appendChild(empty);
+days.appendChild(
+empty
+);
 
 }
 
@@ -2603,7 +2974,12 @@ parseDate(input.value)
 :
 null;
 
-let contractStartDate = startDate.value ? parseDate(startDate.value) : null;
+let contractStartDate=
+startDate.value
+?
+parseDate(startDate.value)
+:
+null;
 
 let totalDays=
 activeCalendarMode==="hijri"
@@ -2640,46 +3016,67 @@ calendarView.month-1,
 day
 );
 
-const btn=document.createElement("button");
+const btn=
+document.createElement(
+"button"
+);
 
 btn.type="button";
-btn.className="calendar-day";
-btn.textContent=day;
+
+btn.className=
+"calendar-day";
+
+btn.textContent=
+day;
 
 if(
 selected &&
-dateKey(selected)===dateKey(g)
+dateKey(selected)===
+dateKey(g)
 ){
 
-btn.classList.add("selected");
+btn.classList.add(
+"selected"
+);
 
 }
 
 if(
-dateKey(g)===dateKey(todayDate())
+dateKey(g)===
+dateKey(todayDate())
 ){
 
-btn.classList.add("today");
+btn.classList.add(
+"today"
+);
 
 }
 
-// إيقاف وتظليل الأيام التي تسبق تاريخ بداية العقد حصراً وقحطاً أثناء تعديل الدفعات فقط!
-if(activePaymentIndex !== null && contractStartDate && g < contractStartDate){
-btn.disabled = true;
+if(
+activePaymentIndex !== null &&
+contractStartDate &&
+g < contractStartDate
+){
+
+btn.disabled=true;
+
 }
 
 btn.addEventListener(
 "click",
 function(){
 
-calendarView.day=day;
+calendarView.day=
+day;
 
 selectCalendarDate(g);
 
 }
 );
 
-days.appendChild(btn);
+days.appendChild(
+btn
+);
 
 }
 
@@ -2689,74 +3086,142 @@ function selectCalendarDate(date){
 
 if(activePaymentIndex!==null){
 
-const index=activePaymentIndex;
-const selectedDate = new Date(date);
-const contractStart = parseDate(startDate.value);
+const index=
+activePaymentIndex;
 
-// 1. يمنع اختيار تاريخ قبل بداية العقد للدفعات فقط
-if(contractStart && selectedDate < contractStart){
-showError("⚠️ لا يمكن اختيار تاريخ قبل تاريخ بداية العقد (" + formatPaymentDate(contractStart) + ")");
+const selectedDate=
+new Date(date);
+
+const contractStart=
+parseDate(startDate.value);
+
+if(
+contractStart &&
+selectedDate < contractStart
+){
+
+showError(
+"⚠️ لا يمكن اختيار تاريخ قبل تاريخ بداية العقد ("+
+formatPaymentDate(contractStart)+
+")"
+);
+
 return;
+
 }
 
-// 2. يمنع اختيار تاريخ قبل تاريخ الدفعة السابقة
-if(index > 0 && paymentDates[index - 1]){
-const prevDate = paymentDates[index - 1];
-if(selectedDate <= prevDate){
-showError("⚠️ يجب أن يكون تاريخ الدفعة رقم (" + (index + 1) + ") بعد تاريخ الدفعة رقم (" + index + ") وهو " + formatPaymentDate(prevDate));
+if(
+index>0 &&
+paymentDates[index-1]
+){
+
+const prevDate=
+paymentDates[index-1];
+
+if(
+selectedDate<=prevDate
+){
+
+showError(
+"⚠️ يجب أن يكون تاريخ الدفعة رقم ("+
+(index+1)+
+") بعد تاريخ الدفعة رقم "+
+index+
+" وهو "+
+formatPaymentDate(prevDate)
+);
+
 return;
-}
+
 }
 
-// 3. يمنع اختيار تاريخ بعد تاريخ الدفعة التالية
-if(index < paymentDates.length - 1 && paymentDates[index + 1]){
-const nextDate = paymentDates[index + 1];
-if(selectedDate >= nextDate){
-showError("⚠️ يجب أن يكون تاريخ الدفعة رقم (" + (index + 1) + ") قبل تاريخ الدفعة رقم (" + (index + 2) + ") وهو " + formatPaymentDate(nextDate));
+}
+
+if(
+index<
+paymentDates.length-1 &&
+paymentDates[index+1]
+){
+
+const nextDate=
+paymentDates[index+1];
+
+if(
+selectedDate>=nextDate
+){
+
+showError(
+"⚠️ يجب أن يكون تاريخ الدفعة رقم ("+
+(index+1)+
+") قبل تاريخ الدفعة رقم ("+
+(index+2)+
+") وهو "+
+formatPaymentDate(nextDate)
+);
+
 return;
-}
+
 }
 
-paymentDates[index]=selectedDate;
+}
+
+paymentDates[index]=
+selectedDate;
 
 activePaymentIndex=null;
+
 activeCalendarTarget=null;
 
 document
 .getElementById("calendarOverlay")
 .classList.remove("active");
 
-const rent=parseFloat(annualRent.value);
-const settings=getPaymentSettings();
+const rent=
+parseFloat(annualRent.value);
 
-if(settings && Number.isFinite(rent)){
+const settings=
+getPaymentSettings();
+
+if(
+settings &&
+Number.isFinite(rent)
+){
+
 renderPaymentRows(
 rent/settings.count,
 paymentDatesLocked()
 );
+
 }
 
 return;
 
 }
 
-const input=document.querySelector(
+const input=
+document.querySelector(
 '[name="'+activeCalendarTarget+'"]'
 );
 
 if(!input)return;
 
-input.value=dateKey(date);
+input.value=
+dateKey(date);
 
-getDateDisplay(activeCalendarTarget);
+getDateDisplay(
+activeCalendarTarget
+);
 
-const displayBox=document.querySelector(
+const displayBox=
+document.querySelector(
 '[data-date-target="'+activeCalendarTarget+'"]'
 );
 
 if(displayBox){
 
-displayBox.classList.remove("field-error");
+displayBox.classList.remove(
+"field-error"
+);
 
 }
 
@@ -2764,9 +3229,12 @@ document
 .getElementById("calendarOverlay")
 .classList.remove("active");
 
-if(activeCalendarTarget==="startDate"){
+if(
+activeCalendarTarget==="startDate"
+){
 
 updateDurationInfo();
+
 updatePaymentTable();
 
 }
@@ -2779,7 +3247,8 @@ document
 "change",
 function(){
 
-calendarView.day=Number(this.value);
+calendarView.day=
+Number(this.value);
 
 let g=
 activeCalendarMode==="hijri"
@@ -2807,7 +3276,8 @@ document
 "change",
 function(){
 
-calendarView.month=Number(this.value);
+calendarView.month=
+Number(this.value);
 
 renderCalendar();
 
@@ -2820,7 +3290,8 @@ document
 "change",
 function(){
 
-calendarView.year=Number(this.value);
+calendarView.year=
+Number(this.value);
 
 renderCalendar();
 
@@ -2835,9 +3306,12 @@ function(){
 
 calendarView.month--;
 
-if(calendarView.month<1){
+if(
+calendarView.month<1
+){
 
 calendarView.month=12;
+
 calendarView.year--;
 
 }
@@ -2855,9 +3329,12 @@ function(){
 
 calendarView.month++;
 
-if(calendarView.month>12){
+if(
+calendarView.month>12
+){
 
 calendarView.month=1;
+
 calendarView.year++;
 
 }
@@ -2873,7 +3350,8 @@ renderCalendar();
 
 function isSubcontract(){
 
-return contractType.value==="عقد من الباطن";
+return contractType.value===
+"عقد من الباطن";
 
 }
 
@@ -2900,32 +3378,51 @@ step2.classList.add("active");
 
 if(isSubcontract()){
 
-document.getElementById("step2Title").textContent=
+document
+.getElementById("step2Title")
+.textContent=
 "2. رقم العقد الأساسي";
 
-lessorMainSec.style.display="none";
+lessorMainSec.style.display=
+"none";
 
-subcontractPrimarySec.classList.add("active");
+subcontractPrimarySec.classList.add(
+"active"
+);
 
-deedSec.classList.remove("active");
-
-setRequired(lessorMainSec,false);
-
-}else{
-
-document.getElementById("step2Title").textContent=
-"2. بيانات المؤجر (صاحب العقار)";
-
-lessorMainSec.style.display="block";
-
-subcontractPrimarySec.classList.remove("active");
+deedSec.classList.remove(
+"active"
+);
 
 setRequired(
-document.getElementById("subcontractPrimarySec"),
+lessorMainSec,
 false
 );
 
-deedSec.classList.add("active");
+}else{
+
+document
+.getElementById("step2Title")
+.textContent=
+"2. بيانات المؤجر (صاحب العقار)";
+
+lessorMainSec.style.display=
+"block";
+
+subcontractPrimarySec.classList.remove(
+"active"
+);
+
+setRequired(
+document.getElementById(
+"subcontractPrimarySec"
+),
+false
+);
+
+deedSec.classList.add(
+"active"
+);
 
 }
 
@@ -2940,17 +3437,40 @@ lessorCategory.addEventListener(
 "change",
 function(){
 
-lessorIndividualSec.classList.remove("active");
-lessorEntitySec.classList.remove("active");
-lessorAgentSec.classList.remove("active");
+lessorIndividualSec.classList.remove(
+"active"
+);
 
-setRequired(lessorIndividualSec,false);
-setRequired(lessorEntitySec,false);
-setRequired(lessorAgentSec,false);
+lessorEntitySec.classList.remove(
+"active"
+);
 
-if(this.value==="فرد بالهوية"){
+lessorAgentSec.classList.remove(
+"active"
+);
 
-lessorIndividualSec.classList.add("active");
+setRequired(
+lessorIndividualSec,
+false
+);
+
+setRequired(
+lessorEntitySec,
+false
+);
+
+setRequired(
+lessorAgentSec,
+false
+);
+
+if(
+this.value==="فرد بالهوية"
+){
+
+lessorIndividualSec.classList.add(
+"active"
+);
 
 setRequired(
 lessorIndividualSec,
@@ -2960,10 +3480,13 @@ true
 }
 
 if(
-this.value==="شركة أو مؤسسة بالسجل التجاري"
+this.value===
+"شركة أو مؤسسة بالسجل التجاري"
 ){
 
-lessorEntitySec.classList.add("active");
+lessorEntitySec.classList.add(
+"active"
+);
 
 setRequired(
 lessorEntitySec,
@@ -2972,9 +3495,13 @@ true
 
 }
 
-if(this.value==="وكيل"){
+if(
+this.value==="وكيل"
+){
 
-lessorAgentSec.classList.add("active");
+lessorAgentSec.classList.add(
+"active"
+);
 
 setRequired(
 lessorAgentSec,
@@ -2994,24 +3521,39 @@ lessorRepRole.addEventListener(
 "change",
 function(){
 
-if(this.value==="وكيل شرعي"){
+if(
+this.value==="وكيل شرعي"
+){
 
-lessorAgencyWrap.style.display="block";
+lessorAgencyWrap.style.display=
+"block";
 
 document
-.querySelector('[name="lessorAgencyNumber"]')
-.setAttribute("required","required");
+.querySelector(
+'[name="lessorAgencyNumber"]'
+)
+.setAttribute(
+"required",
+"required"
+);
 
 }else{
 
-lessorAgencyWrap.style.display="none";
+lessorAgencyWrap.style.display=
+"none";
 
 document
-.querySelector('[name="lessorAgencyNumber"]')
-.removeAttribute("required");
+.querySelector(
+'[name="lessorAgencyNumber"]'
+)
+.removeAttribute(
+"required"
+);
 
 document
-.querySelector('[name="lessorAgencyNumber"]')
+.querySelector(
+'[name="lessorAgencyNumber"]'
+)
 .value="";
 
 }
@@ -3027,17 +3569,40 @@ tenantCategory.addEventListener(
 "change",
 function(){
 
-tenantIndividualSec.classList.remove("active");
-tenantEntitySec.classList.remove("active");
-tenantAgentSec.classList.remove("active");
+tenantIndividualSec.classList.remove(
+"active"
+);
 
-setRequired(tenantIndividualSec,false);
-setRequired(tenantEntitySec,false);
-setRequired(tenantAgentSec,false);
+tenantEntitySec.classList.remove(
+"active"
+);
 
-if(this.value==="فرد بالهوية"){
+tenantAgentSec.classList.remove(
+"active"
+);
 
-tenantIndividualSec.classList.add("active");
+setRequired(
+tenantIndividualSec,
+false
+);
+
+setRequired(
+tenantEntitySec,
+false
+);
+
+setRequired(
+tenantAgentSec,
+false
+);
+
+if(
+this.value==="فرد بالهوية"
+){
+
+tenantIndividualSec.classList.add(
+"active"
+);
 
 setRequired(
 tenantIndividualSec,
@@ -3047,10 +3612,13 @@ true
 }
 
 if(
-this.value==="شركة أو مؤسسة بالسجل التجاري"
+this.value===
+"شركة أو مؤسسة بالسجل التجاري"
 ){
 
-tenantEntitySec.classList.add("active");
+tenantEntitySec.classList.add(
+"active"
+);
 
 setRequired(
 tenantEntitySec,
@@ -3059,9 +3627,13 @@ true
 
 }
 
-if(this.value==="وكيل"){
+if(
+this.value==="وكيل"
+){
 
-tenantAgentSec.classList.add("active");
+tenantAgentSec.classList.add(
+"active"
+);
 
 setRequired(
 tenantAgentSec,
@@ -3081,24 +3653,39 @@ tenantRepRole.addEventListener(
 "change",
 function(){
 
-if(this.value==="وكيل شرعي"){
+if(
+this.value==="وكيل شرعي"
+){
 
-tenantAgencyWrap.style.display="block";
+tenantAgencyWrap.style.display=
+"block";
 
 document
-.querySelector('[name="tenantAgencyNumber"]')
-.setAttribute("required","required");
+.querySelector(
+'[name="tenantAgencyNumber"]'
+)
+.setAttribute(
+"required",
+"required"
+);
 
 }else{
 
-tenantAgencyWrap.style.display="none";
+tenantAgencyWrap.style.display=
+"none";
 
 document
-.querySelector('[name="tenantAgencyNumber"]')
-.removeAttribute("required");
+.querySelector(
+'[name="tenantAgencyNumber"]'
+)
+.removeAttribute(
+"required"
+);
 
 document
-.querySelector('[name="tenantAgencyNumber"]')
+.querySelector(
+'[name="tenantAgencyNumber"]'
+)
 .value="";
 
 }
@@ -3110,13 +3697,19 @@ document
    الحقول المطلوبة
 ========================================================= */
 
-function setRequired(container,required){
+function setRequired(
+container,
+required
+){
 
 if(!container)return;
 
 container
-.querySelectorAll("input,select")
-.forEach(el=>{
+.querySelectorAll(
+"input,select"
+)
+.forEach(
+el=>{
 
 if(required){
 
@@ -3133,7 +3726,8 @@ el.removeAttribute(
 
 }
 
-});
+}
+);
 
 }
 
@@ -3142,38 +3736,52 @@ el.removeAttribute(
 ========================================================= */
 
 document
-.querySelectorAll('[data-number-type]')
-.forEach(input=>{
+.querySelectorAll(
+'[data-number-type]'
+)
+.forEach(
+input=>{
 
 input.addEventListener(
 "input",
 function(){
 
-this.value=this.value
+this.value=
+this.value
 .replace(/\D/g,"")
 .slice(0,10);
 
-this.classList.remove("field-error");
+this.classList.remove(
+"field-error"
+);
 
 }
 );
 
 });
 
-function validateTenDigits(name,label){
+function validateTenDigits(
+name,
+label
+){
 
-const field=form.querySelector(
+const field=
+form.querySelector(
 '[name="'+name+'"]'
 );
 
 if(!field)return true;
 
-const value=field.value.trim();
+const value=
+field.value.trim();
 
-if(!/^\d{10}$/.test(value)){
+if(
+! /^\d{10}$/.test(value)
+){
 
 showError(
-"⚠️ "+label+" يجب أن يتكون من 10 أرقام بالضبط"
+"⚠️ "+label+
+" يجب أن يتكون من 10 أرقام بالضبط"
 );
 
 field.classList.add(
@@ -3193,20 +3801,28 @@ return true;
 
 }
 
-function validateCR(name,label){
+function validateCR(
+name,
+label
+){
 
-const field=form.querySelector(
+const field=
+form.querySelector(
 '[name="'+name+'"]'
 );
 
 if(!field)return true;
 
-const value=field.value.trim();
+const value=
+field.value.trim();
 
-if(!/^\d{10}$/.test(value)){
+if(
+! /^\d{10}$/.test(value)
+){
 
 showError(
-"⚠️ "+label+" يجب أن يتكون من 10 أرقام بالضبط"
+"⚠️ "+label+
+" يجب أن يتكون من 10 أرقام بالضبط"
 );
 
 field.classList.add(
@@ -3222,10 +3838,13 @@ return false;
 
 }
 
-if(!value.startsWith("7")){
+if(
+!value.startsWith("7")
+){
 
 showError(
-"⚠️ "+label+" يجب أن يبدأ برقم 7"
+"⚠️ "+label+
+" يجب أن يبدأ برقم 7"
 );
 
 field.classList.add(
@@ -3245,38 +3864,61 @@ return true;
 
 }
 
-function validatePhoneAndIdentitySection(section){
+function validatePhoneAndIdentitySection(
+section
+){
 
-const fields=section.querySelectorAll(
+const fields=
+section.querySelectorAll(
 '[data-number-type]'
 );
 
-for(const field of fields){
+for(
+const field of fields
+){
 
-if(field.offsetParent === null) continue;
+if(
+field.offsetParent===null
+)continue;
 
-const value=field.value.trim();
+const value=
+field.value.trim();
 
 if(!value)continue;
 
-if(!/^\d{10}$/.test(value)){
+if(
+! /^\d{10}$/.test(value)
+){
 
 let label="الرقم";
 
-if(field.dataset.numberType==="phone"){
+if(
+field.dataset.numberType==="phone"
+){
+
 label="رقم الجوال";
+
 }
 
-if(field.dataset.numberType==="identity"){
+if(
+field.dataset.numberType==="identity"
+){
+
 label="رقم الهوية";
+
 }
 
-if(field.dataset.numberType==="cr"){
+if(
+field.dataset.numberType==="cr"
+){
+
 label="رقم السجل التجاري";
+
 }
 
 showError(
-"⚠️ "+label+" يجب أن يتكون من 10 أرقام بالضبط"
+"⚠️ "+label+
+" يجب أن يتكون من 10 أرقام بالضبط"
 );
 
 field.classList.add(
@@ -3304,9 +3946,11 @@ return true;
 
 function showError(message){
 
-errorBox.textContent=message;
+errorBox.textContent=
+message;
 
-errorBox.style.display="block";
+errorBox.style.display=
+"block";
 
 errorBox.scrollIntoView({
 behavior:"smooth",
@@ -3322,10 +3966,18 @@ block:"center"
 function validateSection(section){
 
 section
-.querySelectorAll(".field-error")
-.forEach(el=>{
-el.classList.remove("field-error");
-});
+.querySelectorAll(
+".field-error"
+)
+.forEach(
+el=>{
+
+el.classList.remove(
+"field-error"
+);
+
+}
+);
 
 let missing=[];
 
@@ -3334,29 +3986,36 @@ section.querySelectorAll(
 ".dynamic-section.active [required], .grid > .field > [required]"
 );
 
-requiredInputs.forEach(el=>{
+requiredInputs.forEach(
+el=>{
 
-if(el.offsetParent !== null && !String(el.value||"").trim()){
+if(
+el.offsetParent !== null &&
+!String(el.value||"").trim()
+){
 
 missing.push(el);
 
 }
 
-});
+}
+);
 
 const activeDynamics=
 section.querySelectorAll(
 ".dynamic-section.active"
 );
 
-activeDynamics.forEach(dynamic=>{
+activeDynamics.forEach(
+dynamic=>{
 
 const dateBoxes=
 dynamic.querySelectorAll(
 "[data-date-target]"
 );
 
-dateBoxes.forEach(box=>{
+dateBoxes.forEach(
+box=>{
 
 const targetName=
 box.dataset.dateTarget;
@@ -3371,7 +4030,9 @@ hiddenInput &&
 !hiddenInput.value.trim()
 ){
 
-if(!missing.includes(box)){
+if(
+!missing.includes(box)
+){
 
 missing.push(box);
 
@@ -3379,19 +4040,27 @@ missing.push(box);
 
 }
 
-});
+}
+);
 
-});
+}
+);
 
 const normalDateBoxes=
 section.querySelectorAll(
 ".grid > .field > .date-control > [data-date-target]"
 );
 
-normalDateBoxes.forEach(box=>{
+normalDateBoxes.forEach(
+box=>{
 
-if(box.closest('.dynamic-section') && !box.closest('.dynamic-section.active')){
+if(
+box.closest('.dynamic-section') &&
+!box.closest('.dynamic-section.active')
+){
+
 return;
+
 }
 
 const targetName=
@@ -3407,7 +4076,9 @@ hiddenInput &&
 !hiddenInput.value.trim()
 ){
 
-if(!missing.includes(box)){
+if(
+!missing.includes(box)
+){
 
 missing.push(box);
 
@@ -3415,7 +4086,8 @@ missing.push(box);
 
 }
 
-});
+}
+);
 
 if(missing.length){
 
@@ -3423,7 +4095,8 @@ showError(
 "⚠️ يرجى إكمال جميع الحقول المطلوبة"
 );
 
-const targetEl=missing[0];
+const targetEl=
+missing[0];
 
 targetEl.classList.add(
 "field-error"
@@ -3479,9 +4152,12 @@ return;
 
 }
 
-errorBox.style.display="none";
+errorBox.style.display=
+"none";
 
-step3.classList.add("active");
+step3.classList.add(
+"active"
+);
 
 step3.scrollIntoView({
 behavior:"smooth",
@@ -3511,7 +4187,9 @@ return;
 
 }
 
-if(!validateSection(step2))return;
+if(
+!validateSection(step2)
+)return;
 
 if(
 lessorCategory.value===
@@ -3527,17 +4205,22 @@ if(
 
 }
 
-if(!validatePhoneAndIdentitySection(step2))
+if(
+!validatePhoneAndIdentitySection(step2)
+)
 return;
 
-/* الصك */
-
-if(!validateDeed())
+if(
+!validateDeed()
+)
 return;
 
-errorBox.style.display="none";
+errorBox.style.display=
+"none";
 
-step3.classList.add("active");
+step3.classList.add(
+"active"
+);
 
 step3.scrollIntoView({
 behavior:"smooth",
@@ -3553,7 +4236,8 @@ block:"start"
 
 function validateDeed(){
 
-if(isSubcontract())return true;
+if(isSubcontract())
+return true;
 
 const number=
 form.querySelector(
@@ -3641,7 +4325,9 @@ return;
 
 }
 
-if(!validateSection(step3))
+if(
+!validateSection(step3)
+)
 return;
 
 if(
@@ -3658,14 +4344,19 @@ if(
 
 }
 
-if(!validatePhoneAndIdentitySection(step3))
+if(
+!validatePhoneAndIdentitySection(step3)
+)
 return;
 
-errorBox.style.display="none";
+errorBox.style.display=
+"none";
 
 if(isSubcontract()){
 
-step5.classList.add("active");
+step5.classList.add(
+"active"
+);
 
 step5.scrollIntoView({
 behavior:"smooth",
@@ -3674,7 +4365,9 @@ block:"start"
 
 }else{
 
-step4.classList.add("active");
+step4.classList.add(
+"active"
+);
 
 step4.scrollIntoView({
 behavior:"smooth",
@@ -3692,7 +4385,9 @@ block:"start"
 
 function createUnitCard(){
 
-if(unitCounter>=MAX_UNITS){
+if(
+unitCounter>=MAX_UNITS
+){
 
 showError(
 "⚠️ الحد الأقصى هو 15 وحدة"
@@ -3704,13 +4399,19 @@ return;
 
 unitCounter++;
 
-const unitNumber=unitCounter;
+const unitNumber=
+unitCounter;
 
-const card=document.createElement("div");
+const card=
+document.createElement(
+"div"
+);
 
-card.className="unit-card";
+card.className=
+"unit-card";
 
-card.dataset.unitNumber=unitNumber;
+card.dataset.unitNumber=
+unitNumber;
 
 card.innerHTML=`
 
@@ -3765,12 +4466,25 @@ required
 <option>شقة</option>
 <option>فيلا</option>
 <option>محل</option>
-<option>مكتب</option>
-<option>معرض</option>
-<option>مستودع</option>
+<option>كشك</option>
+<option>ورشة</option>
 <option>أرض</option>
+<option>محطة</option>
+<option>مكتب</option>
+<option>مستودع</option>
+<option>معرض</option>
+<option>صراف</option>
+<option>فندق</option>
+<option>بلازا</option>
+<option>مول</option>
 <option>دور</option>
+<option>عمارة</option>
+<option>برج</option>
 <option>استوديو</option>
+<option>ملحق</option>
+<option>غرفة سائق</option>
+<option>استراحة</option>
+<option>شقة دورين</option>
 
 </select>
 
@@ -3807,6 +4521,211 @@ inputmode="decimal"
 
 </div>
 
+<div class="field">
+
+<label>
+الوحدة مؤثثة؟
+</label>
+
+<select
+name="furnished_${unitNumber}"
+data-unit-field="furnished"
+>
+
+<option value="">اختر</option>
+<option>نعم</option>
+<option>لا</option>
+
+</select>
+
+</div>
+
+<div class="field">
+
+<label>
+هل يوجد ميزانين؟
+</label>
+
+<select
+name="mezzanine_${unitNumber}"
+data-unit-field="mezzanine"
+>
+
+<option value="">اختر</option>
+<option>نعم</option>
+<option>لا</option>
+
+</select>
+
+</div>
+
+<div class="field">
+
+<label>
+هل يوجد دواليب مطبخ؟
+</label>
+
+<select
+name="kitchenCabinets_${unitNumber}"
+data-unit-field="kitchenCabinets"
+>
+
+<option value="">اختر</option>
+<option>نعم</option>
+<option>لا</option>
+
+</select>
+
+</div>
+
+<div class="field">
+
+<label>
+عدد غرف النوم
+</label>
+
+<input
+name="bedrooms_${unitNumber}"
+type="number"
+min="0"
+data-unit-field="bedrooms"
+>
+
+</div>
+
+<div class="field">
+
+<label>
+عدد الصالات
+</label>
+
+<input
+name="livingRooms_${unitNumber}"
+type="number"
+min="0"
+data-unit-field="livingRooms"
+>
+
+</div>
+
+<div class="field">
+
+<label>
+عدد دورات المياه
+</label>
+
+<input
+name="bathrooms_${unitNumber}"
+type="number"
+min="0"
+data-unit-field="bathrooms"
+>
+
+</div>
+
+<div class="field">
+
+<label>
+عدد المطابخ
+</label>
+
+<input
+name="kitchens_${unitNumber}"
+type="number"
+min="0"
+data-unit-field="kitchens"
+>
+
+</div>
+
+<div class="field">
+
+<label>
+عدد المجالس
+</label>
+
+<input
+name="majlis_${unitNumber}"
+type="number"
+min="0"
+data-unit-field="majlis"
+>
+
+</div>
+
+<div class="field">
+
+<label>
+عدد المخازن
+</label>
+
+<input
+name="storage_${unitNumber}"
+type="number"
+min="0"
+data-unit-field="storage"
+>
+
+</div>
+
+<div class="field">
+
+<label>
+عدد مكيات سبلت
+</label>
+
+<input
+name="splitAC_${unitNumber}"
+type="number"
+min="0"
+data-unit-field="splitAC"
+>
+
+</div>
+
+<div class="field">
+
+<label>
+عدد مكيفات شباك
+</label>
+
+<input
+name="windowAC_${unitNumber}"
+type="number"
+min="0"
+data-unit-field="windowAC"
+>
+
+</div>
+
+<div class="field">
+
+<label>
+رقم عداد الكهرباء إن وجد
+</label>
+
+<input
+name="electricity_${unitNumber}"
+data-unit-field="electricity"
+placeholder="رقم العداد"
+>
+
+</div>
+
+<div class="field">
+
+<label>
+رقم عداد الماء إن وجد
+</label>
+
+<input
+name="water_${unitNumber}"
+data-unit-field="water"
+placeholder="رقم العداد"
+>
+
+</div>
+
 </div>
 `;
 
@@ -3824,7 +4743,9 @@ deleteUnit(card);
 }
 );
 
-unitsContainer.appendChild(card);
+unitsContainer.appendChild(
+card
+);
 
 updateAddUnitButton();
 
@@ -3867,9 +4788,11 @@ unitsContainer.querySelectorAll(
 cards.forEach(
 (card,index)=>{
 
-const newNumber=index+1;
+const newNumber=
+index+1;
 
-card.dataset.unitNumber=newNumber;
+card.dataset.unitNumber=
+newNumber;
 
 const title=
 card.querySelector(
@@ -3879,49 +4802,33 @@ card.querySelector(
 if(title){
 
 title.textContent=
-"وحدة رقم "+newNumber;
+"وحدة رقم "+
+newNumber;
 
 }
 
-const name=
-card.querySelector(
-".unit-name"
+card
+.querySelectorAll(
+"[data-unit-field]"
+)
+.forEach(
+field=>{
+
+const fieldType=
+field.dataset.unitField;
+
+field.name=
+fieldType+
+"_"+newNumber;
+
+}
 );
 
-const type=
-card.querySelector(
-".unit-type"
+}
 );
 
-const floor=
-card.querySelector(
-".unit-floor"
-);
-
-const area=
-card.querySelector(
-".unit-area"
-);
-
-if(name){
-name.name="unitName_"+newNumber;
-}
-
-if(type){
-type.name="unitType_"+newNumber;
-}
-
-if(floor){
-floor.name="floor_"+newNumber;
-}
-
-if(area){
-area.name="area_"+newNumber;
-}
-
-});
-
-unitCounter=cards.length;
+unitCounter=
+cards.length;
 
 }
 
@@ -3932,16 +4839,20 @@ unitsContainer.querySelectorAll(
 ".unit-card"
 ).length;
 
-if(count>=MAX_UNITS){
+if(
+count>=MAX_UNITS
+){
 
-addUnitBtn.disabled=true;
+addUnitBtn.disabled=
+true;
 
 addUnitBtn.textContent=
 "تم الوصول إلى الحد الأقصى 15 وحدة";
 
 }else{
 
-addUnitBtn.disabled=false;
+addUnitBtn.disabled=
+false;
 
 addUnitBtn.textContent=
 "+ إضافة وحدة";
@@ -3969,12 +4880,14 @@ createUnitCard();
 
 function updateTotal(){
 
-const a=parseInt(
+const a=
+parseInt(
 floors.value,
 10
 );
 
-const b=parseInt(
+const b=
+parseInt(
 unitsPerFloor.value,
 10
 );
@@ -4014,12 +4927,17 @@ document
 "click",
 function(){
 
-if(!validateSection(step4))
+if(
+!validateSection(step4)
+)
 return;
 
-errorBox.style.display="none";
+errorBox.style.display=
+"none";
 
-step5.classList.add("active");
+step5.classList.add(
+"active"
+);
 
 step5.scrollIntoView({
 behavior:"smooth",
@@ -4038,20 +4956,29 @@ function generateDurations(){
 duration.innerHTML="";
 
 let option=
-document.createElement("option");
+document.createElement(
+"option"
+);
 
 option.value="";
+
 option.textContent=
 "اختر مدة العقد";
 
-duration.appendChild(option);
+duration.appendChild(
+option
+);
 
 addDuration(
 "سنة واحدة (12 شهر)",
 12
 );
 
-for(let m=1;m<=11;m++){
+for(
+let m=1;
+m<=11;
+m++
+){
 
 addDuration(
 m===1
@@ -4064,7 +4991,11 @@ m
 
 }
 
-for(let y=2;y<=50;y++){
+for(
+let y=2;
+y<=50;
+y++
+){
 
 addDuration(
 y+" سنة",
@@ -4075,16 +5006,25 @@ y*12
 
 }
 
-function addDuration(text,months){
+function addDuration(
+text,
+months
+){
 
 const option=
-document.createElement("option");
+document.createElement(
+"option"
+);
 
-option.value=months;
+option.value=
+months;
 
-option.textContent=text;
+option.textContent=
+text;
 
-duration.appendChild(option);
+duration.appendChild(
+option
+);
 
 }
 
@@ -4099,29 +5039,44 @@ function validate90DayRule(){
 if(
 !duration.value ||
 !startDate.value
-)return true;
+)
+return true;
 
 const months=
 Number(duration.value);
 
-if(months>3)return true;
+if(months>3)
+return true;
 
 const start=
-parseDate(startDate.value);
+parseDate(
+startDate.value
+);
 
 const today=
 todayDate();
 
-if(!start || start>=today)
+if(
+!start ||
+start>=today
+)
 return true;
 
 const end=
-addMonths(start,months);
+addMonths(
+start,
+months
+);
 
 const minimumEnd=
-addDays(today,90);
+addDays(
+today,
+90
+);
 
-if(end<minimumEnd){
+if(
+end<minimumEnd
+){
 
 showError(
 "⚠️ لا يمكن اختيار هذه المدة والتاريخ. يجب أن يكون متبقيًا حتى انتهاء العقد 90 يومًا على الأقل من تاريخ اليوم."
@@ -4144,28 +5099,41 @@ durationInfo.classList.remove(
 if(
 !duration.value ||
 !startDate.value
-)return;
+)
+return;
 
 const months=
 Number(duration.value);
 
-if(months>3)return;
+if(months>3)
+return;
 
 const start=
-parseDate(startDate.value);
+parseDate(
+startDate.value
+);
 
 const today=
 todayDate();
 
-if(start>=today)return;
+if(start>=today)
+return;
 
 const end=
-addMonths(start,months);
+addMonths(
+start,
+months
+);
 
 const minimum=
-addDays(today,90);
+addDays(
+today,
+90
+);
 
-if(end<minimum){
+if(
+end<minimum
+){
 
 durationInfo.textContent=
 "⚠️ يجب أن يكون متبقيًا حتى انتهاء العقد 90 يومًا على الأقل من تاريخ اليوم.";
@@ -4188,12 +5156,17 @@ if(!startDate.value)
 return false;
 
 const start=
-parseDate(startDate.value);
+parseDate(
+startDate.value
+);
 
 const today=
 todayDate();
 
-return daysBetween(start,today)>=2;
+return daysBetween(
+start,
+today
+)>=2;
 
 }
 
@@ -4245,7 +5218,9 @@ paymentLock.classList.remove(
 paymentDates=[];
 
 const rent=
-parseFloat(annualRent.value);
+parseFloat(
+annualRent.value
+);
 
 const settings=
 getPaymentSettings();
@@ -4255,10 +5230,13 @@ if(
 rent<0 ||
 !settings ||
 !startDate.value
-)return;
+)
+return;
 
 const start=
-parseDate(startDate.value);
+parseDate(
+startDate.value
+);
 
 const amount=
 rent/settings.count;
@@ -4302,7 +5280,8 @@ paymentTableBox.classList.add(
 );
 
 paymentTotal.textContent=
-formatMoney(rent)+" ريال";
+formatMoney(rent)+
+" ريال";
 
 }
 
@@ -4317,19 +5296,27 @@ paymentDates.forEach(
 (date,index)=>{
 
 const row=
-document.createElement("tr");
+document.createElement(
+"tr"
+);
 
 const num=
-document.createElement("td");
+document.createElement(
+"td"
+);
 
 num.textContent=
 index+1;
 
 const dateCell=
-document.createElement("td");
+document.createElement(
+"td"
+);
 
 const button=
-document.createElement("button");
+document.createElement(
+"button"
+);
 
 button.type="button";
 
@@ -4344,7 +5331,9 @@ locked
 );
 
 button.textContent=
-formatPaymentDate(date);
+formatPaymentDate(
+date
+);
 
 if(!locked){
 
@@ -4352,26 +5341,43 @@ button.addEventListener(
 "click",
 function(){
 
-openPaymentCalendar(index);
+openPaymentCalendar(
+index
+);
 
 }
 );
 
 }
 
-dateCell.appendChild(button);
+dateCell.appendChild(
+button
+);
 
 const amountCell=
-document.createElement("td");
+document.createElement(
+"td"
+);
 
 amountCell.textContent=
-formatMoney(amount)+" ريال";
+formatMoney(amount)+
+" ريال";
 
-row.appendChild(num);
-row.appendChild(dateCell);
-row.appendChild(amountCell);
+row.appendChild(
+num
+);
 
-paymentTableBody.appendChild(row);
+row.appendChild(
+dateCell
+);
+
+row.appendChild(
+amountCell
+);
+
+paymentTableBody.appendChild(
+row
+);
 
 }
 );
@@ -4380,7 +5386,8 @@ paymentTableBody.appendChild(row);
 
 function paymentCalendarMode(){
 
-return dateStates.startDate?.mode||"hijri";
+return dateStates.startDate?.mode||
+"hijri";
 
 }
 
@@ -4406,9 +5413,11 @@ return;
 
 }
 
-activePaymentIndex=index;
+activePaymentIndex=
+index;
 
-activeCalendarTarget=null;
+activeCalendarTarget=
+null;
 
 activeCalendarMode=
 paymentCalendarMode();
@@ -4416,14 +5425,21 @@ paymentCalendarMode();
 const d=
 paymentDates[index];
 
-if(activeCalendarMode==="hijri"){
+if(
+activeCalendarMode==="hijri"
+){
 
 const h=
 gregorianToHijri(d);
 
-calendarView.year=h.year;
-calendarView.month=h.month;
-calendarView.day=h.day;
+calendarView.year=
+h.year;
+
+calendarView.month=
+h.month;
+
+calendarView.day=
+h.day;
 
 }else{
 
@@ -4442,7 +5458,9 @@ renderCalendar();
 
 document
 .getElementById("calendarOverlay")
-.classList.add("active");
+.classList.add(
+"active"
+);
 
 }
 
@@ -4496,7 +5514,9 @@ maximumFractionDigits:2
 function getPaymentSummary(){
 
 const rent=
-parseFloat(annualRent.value);
+parseFloat(
+annualRent.value
+);
 
 const settings=
 getPaymentSettings();
@@ -4507,7 +5527,7 @@ if(
 !paymentDates.length
 ){
 
-return "غير متوفر";
+return "";
 
 }
 
@@ -4542,29 +5562,137 @@ unitsContainer.querySelectorAll(
 )
 );
 
+const cleanUnitValue=
+value=>{
+
+const clean=
+String(value||"").trim();
+
+if(
+!clean ||
+clean==="0" ||
+clean==="لا يوجد" ||
+clean==="اختر" ||
+clean==="غير متوفر"
+){
+
+return "";
+
+}
+
+return clean;
+
+};
+
 return cards.map(
 (card,index)=>{
 
-const number=index+1;
+const number=
+index+1;
 
-const name=
-card.querySelector(".unit-name")?.value.trim()||"غير متوفر";
+const getFieldValue=
+fieldName=>{
 
-const type=
-card.querySelector(".unit-type")?.value.trim()||"غير متوفر";
+const field=
+card.querySelector(
+`[data-unit-field="${fieldName}"]`
+);
 
-const floor=
-card.querySelector(".unit-floor")?.value.trim()||"غير متوفر";
+return cleanUnitValue(
+field?.value||""
+);
 
-const area=
-card.querySelector(".unit-area")?.value.trim()||"غير متوفر";
+};
 
 return{
+
 number,
-name,
-type,
-floor,
-area
+
+name:
+getFieldValue(
+"unitName"
+),
+
+type:
+getFieldValue(
+"unitType"
+),
+
+floor:
+getFieldValue(
+"floor"
+),
+
+area:
+getFieldValue(
+"area"
+),
+
+furnished:
+getFieldValue(
+"furnished"
+),
+
+mezzanine:
+getFieldValue(
+"mezzanine"
+),
+
+kitchenCabinets:
+getFieldValue(
+"kitchenCabinets"
+),
+
+bedrooms:
+getFieldValue(
+"bedrooms"
+),
+
+livingRooms:
+getFieldValue(
+"livingRooms"
+),
+
+bathrooms:
+getFieldValue(
+"bathrooms"
+),
+
+kitchens:
+getFieldValue(
+"kitchens"
+),
+
+majlis:
+getFieldValue(
+"majlis"
+),
+
+storage:
+getFieldValue(
+"storage"
+),
+
+splitAC:
+getFieldValue(
+"splitAC"
+),
+
+windowAC:
+getFieldValue(
+"windowAC"
+),
+
+electricity:
+getFieldValue(
+"electricity"
+),
+
+water:
+getFieldValue(
+"water"
+)
+
 };
 
 }
@@ -4578,10 +5706,14 @@ area
 
 function validateFinal(){
 
-if(!validateSection(step5))
+if(
+!validateSection(step5)
+)
 return false;
 
-if(!validate90DayRule())
+if(
+!validate90DayRule()
+)
 return false;
 
 return true;
@@ -4597,155 +5729,341 @@ function getMessage(){
 const d=
 new FormData(form);
 
-const v=k=>
-(d.get(k)||"").trim()||
-"غير متوفر";
+const cleanValue=
+value=>{
 
-let msg=
-`*طلب عقد إيجار جديد*\n`;
+const clean=
+String(value||"").trim();
 
-msg+=
-`📌 *نوع العقد:* ${v("contractType")}\n\n`;
+if(
+!clean ||
+clean==="0" ||
+clean==="لا يوجد" ||
+clean==="اختر" ||
+clean==="غير متوفر"
+){
 
-/* الباطن */
+return "";
+
+}
+
+return clean;
+
+};
+
+const addLine=
+(lines,label,value)=>{
+
+const clean=
+cleanValue(value);
+
+if(clean){
+
+lines.push(
+`- ${label}: ${clean}`
+);
+
+}
+
+};
+
+let msgLines=[];
+
+msgLines.push(
+"*طلب عقد إيجار جديد*"
+);
+
+addLine(
+msgLines,
+"نوع العقد",
+d.get("contractType")
+);
 
 if(isSubcontract()){
 
-msg+=
-`📄 *بيانات العقد من الباطن:*\n`;
+let lines=[
+"📄 *بيانات العقد من الباطن:*"
+];
 
-msg+=
-`- رقم العقد الأساسي: ${v("primaryContractNumber")}\n\n`;
+addLine(
+lines,
+"رقم العقد الأساسي",
+d.get("primaryContractNumber")
+);
+
+if(
+lines.length>1
+){
+
+msgLines.push("");
+
+msgLines.push(
+...lines
+);
+
+}
 
 }else{
 
-/* المؤجر */
+let lines=[
+`👤 *بيانات المؤجر (${cleanValue(d.get("lessorCategory"))}):*`
+];
 
-msg+=
-`👤 *بيانات المؤجر (${v("lessorCategory")}):*\n`;
+const lessorType=
+cleanValue(
+d.get("lessorCategory")
+);
 
-if(v("lessorCategory")==="فرد بالهوية"){
+if(
+lessorType==="فرد بالهوية"
+){
 
-msg+=
-`- الهوية/الإقامة: ${v("lessorId")}\n`;
+addLine(
+lines,
+"الهوية/الإقامة",
+d.get("lessorId")
+);
 
-msg+=
-`- الميلاد: ${v("lessorDob")}\n`;
+addLine(
+lines,
+"الميلاد",
+d.get("lessorDob")
+);
 
-msg+=
-`- الجوال: ${v("lessorPhone")}\n`;
+addLine(
+lines,
+"الجوال",
+d.get("lessorPhone")
+);
 
 }else if(
-v("lessorCategory")===
+lessorType===
 "شركة أو مؤسسة بالسجل التجاري"
 ){
 
-msg+=
-`- السجل التجاري: ${v("lessorCr")}\n`;
+addLine(
+lines,
+"السجل التجاري",
+d.get("lessorCr")
+);
 
-msg+=
-`- صفة الممثل: ${v("lessorRepRole")}\n`;
+addLine(
+lines,
+"صفة الممثل",
+d.get("lessorRepRole")
+);
 
-msg+=
-`- هوية الممثل: ${v("lessorRepId")}\n`;
+addLine(
+lines,
+"هوية الممثل",
+d.get("lessorRepId")
+);
 
-msg+=
-`- ميلاد الممثل: ${v("lessorRepDob")}\n`;
+addLine(
+lines,
+"ميلاد الممثل",
+d.get("lessorRepDob")
+);
 
-msg+=
-`- جوال الممثل: ${v("lessorRepPhone")}\n`;
+addLine(
+lines,
+"جوال الممثل",
+d.get("lessorRepPhone")
+);
 
-if(v("lessorRepRole")==="وكيل شرعي"){
-
-msg+=
-`- رقم الوكالة: ${v("lessorAgencyNumber")}\n`;
-
-}
-
-}else if(
-v("lessorCategory")==="وكيل"
+if(
+cleanValue(
+d.get("lessorRepRole")
+)===
+"وكيل شرعي"
 ){
 
-msg+=
-`- هوية الوكيل: ${v("lessorAgentId")}\n`;
-
-msg+=
-`- ميلاد الوكيل: ${v("lessorAgentDob")}\n`;
-
-msg+=
-`- جوال الوكيل: ${v("lessorAgentPhone")}\n`;
-
-msg+=
-`- رقم الوكالة: ${v("lessorAgencyNumberDirect")}\n`;
+addLine(
+lines,
+"رقم الوكالة",
+d.get("lessorAgencyNumber")
+);
 
 }
-
-/* الصك */
-
-msg+=
-`- رقم الصك: ${v("deedNumber")}\n`;
-
-msg+=
-`- تاريخ الصك: ${v("deedDate")}\n`;
-
-}
-
-msg+=
-`\n🏢 *بيانات المستأجر (${v("tenantCategory")}):*\n`;
-
-if(v("tenantCategory")==="فرد بالهوية"){
-
-msg+=
-`- الهوية/الإقامة: ${v("tenantId")}\n`;
-
-msg+=
-`- الميلاد: ${v("tenantDob")}\n`;
-
-msg+=
-`- الجوال: ${v("tenantPhone")}\n`;
 
 }else if(
-v("tenantCategory")===
+lessorType==="وكيل"
+){
+
+addLine(
+lines,
+"هوية الوكيل",
+d.get("lessorAgentId")
+);
+
+addLine(
+lines,
+"ميلاد الوكيل",
+d.get("lessorAgentDob")
+);
+
+addLine(
+lines,
+"جوال الوكيل",
+d.get("lessorAgentPhone")
+);
+
+addLine(
+lines,
+"رقم الوكالة",
+d.get("lessorAgencyNumberDirect")
+);
+
+}
+
+addLine(
+lines,
+"رقم الصك",
+d.get("deedNumber")
+);
+
+addLine(
+lines,
+"تاريخ الصك",
+d.get("deedDate")
+);
+
+if(
+lines.length>1
+){
+
+msgLines.push("");
+
+msgLines.push(
+...lines
+);
+
+}
+
+}
+
+/* المستأجر */
+
+let tenantLines=[
+`🏢 *بيانات المستأجر (${cleanValue(d.get("tenantCategory"))}):*`
+];
+
+const tenantType=
+cleanValue(
+d.get("tenantCategory")
+);
+
+if(
+tenantType==="فرد بالهوية"
+){
+
+addLine(
+tenantLines,
+"الهوية/الإقامة",
+d.get("tenantId")
+);
+
+addLine(
+tenantLines,
+"الميلاد",
+d.get("tenantDob")
+);
+
+addLine(
+tenantLines,
+"الجوال",
+d.get("tenantPhone")
+);
+
+}else if(
+tenantType===
 "شركة أو مؤسسة بالسجل التجاري"
 ){
 
-msg+=
-`- السجل التجاري: ${v("tenantCr")}\n`;
+addLine(
+tenantLines,
+"السجل التجاري",
+d.get("tenantCr")
+);
 
-msg+=
-`- صفة الممثل: ${v("tenantRepRole")}\n`;
+addLine(
+tenantLines,
+"صفة الممثل",
+d.get("tenantRepRole")
+);
 
-msg+=
-`- هوية الممثل: ${v("tenantRepId")}\n`;
+addLine(
+tenantLines,
+"هوية الممثل",
+d.get("tenantRepId")
+);
 
-msg+=
-`- ميلاد الممثل: ${v("tenantRepDob")}\n`;
+addLine(
+tenantLines,
+"ميلاد الممثل",
+d.get("tenantRepDob")
+);
 
-msg+=
-`- جوال الممثل: ${v("tenantRepPhone")}\n`;
+addLine(
+tenantLines,
+"جوال الممثل",
+d.get("tenantRepPhone")
+);
 
-if(v("tenantRepRole")==="وكيل شرعي"){
+if(
+cleanValue(
+d.get("tenantRepRole")
+)===
+"وكيل شرعي"
+){
 
-msg+=
-`- رقم الوكالة: ${v("tenantAgencyNumber")}\n`;
+addLine(
+tenantLines,
+"رقم الوكالة",
+d.get("tenantAgencyNumber")
+);
 
 }
 
 }else if(
-v("tenantCategory")==="وكيل"
+tenantType==="وكيل"
 ){
 
-msg+=
-`- هوية الوكيل: ${v("tenantAgentId")}\n`;
+addLine(
+tenantLines,
+"هوية الوكيل",
+d.get("tenantAgentId")
+);
 
-msg+=
-`- ميلاد الوكيل: ${v("tenantAgentDob")}\n`;
+addLine(
+tenantLines,
+"ميلاد الوكيل",
+d.get("tenantAgentDob")
+);
 
-msg+=
-`- جوال الوكيل: ${v("tenantAgentPhone")}\n`;
+addLine(
+tenantLines,
+"جوال الوكيل",
+d.get("tenantAgentPhone")
+);
 
-msg+=
-`- رقم الوكالة: ${v("tenantAgencyNumberDirect")}\n`;
+addLine(
+tenantLines,
+"رقم الوكالة",
+d.get("tenantAgencyNumberDirect")
+);
+
+}
+
+if(
+tenantLines.length>1
+){
+
+msgLines.push("");
+
+msgLines.push(
+...tenantLines
+);
 
 }
 
@@ -4753,26 +6071,74 @@ msg+=
 
 if(!isSubcontract()){
 
-msg+=
-`\n🏠 *بيانات العقار والوحدة:*\n`;
+let propertyLines=[
+"🏠 *بيانات العقار والوحدة:*"
+];
 
-msg+=
-`- العنوان الوطني/الموقع: ${v("propertyAddress")}\n`;
+addLine(
+propertyLines,
+"العنوان الوطني/الموقع",
+d.get("propertyAddress")
+);
 
-msg+=
-`- نوع العقار: ${v("propertyType")}\n`;
+addLine(
+propertyLines,
+"نوع العقار",
+d.get("propertyType")
+);
 
-msg+=
-`- الاستخدام: ${v("usage")}\n`;
+addLine(
+propertyLines,
+"الاستخدام",
+d.get("usage")
+);
 
-msg+=
-`- الأدوار: ${v("floors")}\n`;
+addLine(
+propertyLines,
+"عدد المصاعد في كامل العقار",
+d.get("elevators")
+);
 
-msg+=
-`- وحدات الدور: ${v("unitsPerFloor")}\n`;
+addLine(
+propertyLines,
+"عدد المواقف في كامل العقار",
+d.get("parking")
+);
 
-msg+=
-`- الإجمالي: ${totalUnits.value}\n`;
+addLine(
+propertyLines,
+"الأدوار",
+d.get("floors")
+);
+
+addLine(
+propertyLines,
+"وحدات الدور",
+d.get("unitsPerFloor")
+);
+
+const totalClean=
+cleanValue(
+totalUnits.value
+);
+
+addLine(
+propertyLines,
+"الإجمالي",
+totalClean
+);
+
+if(
+propertyLines.length>1
+){
+
+msgLines.push("");
+
+msgLines.push(
+...propertyLines
+);
+
+}
 
 const units=
 getUnitsData();
@@ -4780,20 +6146,123 @@ getUnitsData();
 units.forEach(
 unit=>{
 
-msg+=
-`\n*وحدة رقم ${unit.number}:*\n`;
+let unitLines=[
+`*وحدة رقم ${unit.number}:*`
+];
 
-msg+=
-`- اسم/رقم الوحدة: ${unit.name}\n`;
+addLine(
+unitLines,
+"اسم/رقم الوحدة",
+unit.name
+);
 
-msg+=
-`- نوع الوحدة: ${unit.type}\n`;
+addLine(
+unitLines,
+"نوع الوحدة",
+unit.type
+);
 
-msg+=
-`- الطابق: ${unit.floor}\n`;
+addLine(
+unitLines,
+"الطابق",
+unit.floor
+);
 
-msg+=
-`- المساحة: ${unit.area}\n`;
+addLine(
+unitLines,
+"المساحة",
+unit.area
+);
+
+addLine(
+unitLines,
+"الوحدة مؤثثة؟",
+unit.furnished
+);
+
+addLine(
+unitLines,
+"هل يوجد ميزانين؟",
+unit.mezzanine
+);
+
+addLine(
+unitLines,
+"هل يوجد دواليب مطبخ؟",
+unit.kitchenCabinets
+);
+
+addLine(
+unitLines,
+"عدد غرف النوم",
+unit.bedrooms
+);
+
+addLine(
+unitLines,
+"عدد الصالات",
+unit.livingRooms
+);
+
+addLine(
+unitLines,
+"عدد دورات المياه",
+unit.bathrooms
+);
+
+addLine(
+unitLines,
+"عدد المطابخ",
+unit.kitchens
+);
+
+addLine(
+unitLines,
+"عدد المجالس",
+unit.majlis
+);
+
+addLine(
+unitLines,
+"عدد المخازن",
+unit.storage
+);
+
+addLine(
+unitLines,
+"عدد مكيات سبلت",
+unit.splitAC
+);
+
+addLine(
+unitLines,
+"عدد مكيفات شباك",
+unit.windowAC
+);
+
+addLine(
+unitLines,
+"رقم عداد الكهرباء إن وجد",
+unit.electricity
+);
+
+addLine(
+unitLines,
+"رقم عداد الماء إن وجد",
+unit.water
+);
+
+if(
+unitLines.length>1
+){
+
+msgLines.push("");
+
+msgLines.push(
+...unitLines
+);
+
+}
 
 }
 );
@@ -4802,44 +6271,102 @@ msg+=
 
 /* المالية */
 
-msg+=
-`\n💰 *تفاصيل العقد والمالية:*\n`;
+let financeLines=[
+"💰 *تفاصيل العقد والمالية:*"
+];
 
-msg+=
-`- تاريخ بداية العقد: ${v("startDate")}\n`;
+addLine(
+financeLines,
+"تاريخ بداية العقد",
+d.get("startDate")
+);
 
-msg+=
-`- مدة العقد: ${
-duration.options[duration.selectedIndex]?.textContent
-||
-v("duration")
-}\n`;
+const durationText=
+duration.options[
+duration.selectedIndex
+]?.textContent||
+d.get("duration");
 
-msg+=
-`- قيمة الإيجار السنوي: ${v("annualRent")} ريال\n`;
+addLine(
+financeLines,
+"مدة العقد",
+durationText
+);
 
-msg+=
-`- طريقة دفع الإيجار: ${v("paymentMethod")}\n`;
+const rentValue=
+cleanValue(
+d.get("annualRent")
+);
 
-msg+=
-`\n📊 *جدول الدفعات:*\n`;
+addLine(
+financeLines,
+"قيمة الإيجار السنوي",
+rentValue
+?
+rentValue+" ريال"
+:
+""
+);
 
-msg+=
-getPaymentSummary();
+addLine(
+financeLines,
+"طريقة دفع الإيجار",
+d.get("paymentMethod")
+);
 
-const notes=
-v("notes");
+if(
+financeLines.length>1
+){
 
-if(notes!=="غير متوفر"){
+msgLines.push("");
 
-msg+=
-`\n\n📝 *ملاحظات / شروط إضافية:*\n`;
-
-msg+=notes;
+msgLines.push(
+...financeLines
+);
 
 }
 
-return msg;
+const paymentSummary=
+getPaymentSummary();
+
+if(
+paymentSummary
+){
+
+msgLines.push("");
+
+msgLines.push(
+"📊 *جدول الدفعات:*"
+);
+
+msgLines.push(
+paymentSummary
+);
+
+}
+
+const notes=
+cleanValue(
+d.get("notes")
+);
+
+if(notes){
+
+msgLines.push("");
+
+msgLines.push(
+"📝 *ملاحظات / شروط إضافية:*"
+);
+
+msgLines.push(
+notes
+);
+
+}
+
+return msgLines.join(
+"\n"
+);
 
 }
 
@@ -4853,17 +6380,22 @@ function(e){
 
 e.preventDefault();
 
-errorBox.style.display="none";
+errorBox.style.display=
+"none";
 
-if(!validateFinal())
+if(
+!validateFinal()
+)
 return;
 
-/* تحقق من الأرقام مرة أخيرة */
-
-if(!validatePhoneAndIdentitySection(step2))
+if(
+!validatePhoneAndIdentitySection(step2)
+)
 return;
 
-if(!validatePhoneAndIdentitySection(step3))
+if(
+!validatePhoneAndIdentitySection(step3)
+)
 return;
 
 if(
@@ -4877,7 +6409,8 @@ if(
 "lessorCr",
 "رقم السجل التجاري للمؤجر"
 )
-)return;
+)
+return;
 
 }
 
@@ -4891,7 +6424,8 @@ if(
 "tenantCr",
 "رقم السجل التجاري للمستأجر"
 )
-)return;
+)
+return;
 
 }
 
@@ -4903,7 +6437,10 @@ encodeURIComponent(
 getMessage()
 );
 
-window.open(url,"_blank")
+window.open(
+url,
+"_blank"
+)
 ||
 (
 window.location.href=url
@@ -4913,26 +6450,552 @@ window.location.href=url
 );
 
 /* =========================================================
-   حفظ الصورة
+   حفظ الطلبات كصورة
 ========================================================= */
 
 document
 .getElementById("saveImageBtn")
 .addEventListener(
 "click",
-function(){
+async function(){
+
+errorBox.style.display=
+"none";
+
+if(
+!validateFinal()
+)
+return;
+
+/* =========================================================
+   تجهيز نص الصورة
+========================================================= */
+
+const message=
+getMessage();
+
+const rawLines=
+message.split("\n");
+
+const width=1200;
+
+const padding=70;
+
+const contentWidth=
+width-(padding*2);
+
+const bodyFontSize=28;
+
+const sectionFontSize=31;
+
+const lineHeight=48;
+
+const tempCanvas=
+document.createElement(
+"canvas"
+);
+
+const tempCtx=
+tempCanvas.getContext(
+"2d"
+);
+
+tempCtx.font=
+`${bodyFontSize}px Arial`;
+
+function wrapCanvasText(
+text,
+maxWidth
+){
+
+const words=
+String(text||"").split(" ");
+
+const result=[];
+
+let current="";
+
+words.forEach(
+word=>{
+
+const test=
+current
+?
+current+" "+word
+:
+word;
+
+if(
+tempCtx.measureText(test).width<=
+maxWidth
+){
+
+current=test;
+
+}else{
+
+if(current){
+
+result.push(
+current
+);
+
+}
+
+current=word;
+
+}
+
+}
+);
+
+if(current){
+
+result.push(
+current
+);
+
+}
+
+return result.length
+?
+result
+:
+[""];
+
+}
+
+let renderedLines=[];
+
+rawLines.forEach(
+line=>{
+
+const clean=
+String(line||"");
+
+if(
+clean==="--------------------"
+){
+
+renderedLines.push({
+
+text:
+"--------------------",
+
+type:
+"separator"
+
+});
+
+return;
+
+}
+
+const isSection=
+clean.includes(
+"*طلب عقد إيجار جديد*"
+) ||
+clean.includes(
+"📄 *بيانات العقد من الباطن:*"
+) ||
+clean.includes(
+"👤 *بيانات المؤجر"
+) ||
+clean.includes(
+"🏢 *بيانات المستأجر"
+) ||
+clean.includes(
+"🏠 *بيانات العقار والوحدة:*"
+) ||
+clean.includes(
+"💰 *تفاصيل العقد والمالية:*"
+) ||
+clean.includes(
+"📊 *جدول الدفعات:*"
+) ||
+clean.includes(
+"📝 *ملاحظات / شروط إضافية:*"
+);
+
+const plain=
+clean.replace(
+/\*/g,
+""
+);
+
+tempCtx.font=
+`${isSection?"bold ":""}${isSection?sectionFontSize:bodyFontSize}px Arial`;
+
+const wrapped=
+wrapCanvasText(
+plain,
+contentWidth
+);
+
+wrapped.forEach(
+wrappedLine=>{
+
+renderedLines.push({
+
+text:
+wrappedLine,
+
+type:
+isSection
+?
+"section"
+:
+"body"
+
+});
+
+}
+);
+
+});
+
+/* =========================================================
+   حساب ارتفاع الصورة
+========================================================= */
+
+const topSpace=150;
+
+const bottomSpace=80;
+
+const height=
+Math.max(
+600,
+topSpace+
+(renderedLines.length*
+lineHeight)+
+bottomSpace
+);
+
+const canvas=
+document.createElement(
+"canvas"
+);
+
+const ctx=
+canvas.getContext(
+"2d"
+);
+
+canvas.width=
+width;
+
+canvas.height=
+height;
+
+/* =========================================================
+   الخلفية
+========================================================= */
+
+ctx.fillStyle=
+"#ffffff";
+
+ctx.fillRect(
+0,
+0,
+width,
+height
+);
+
+/* =========================================================
+   العلامة المائية
+========================================================= */
+
+ctx.save();
+
+ctx.globalAlpha=
+0.09;
+
+ctx.fillStyle=
+"#64748b";
+
+ctx.font=
+"bold 34px Arial";
+
+ctx.textAlign=
+"center";
+
+ctx.textBaseline=
+"middle";
+
+const watermark=
+"0536305035";
+
+const watermarkXStep=
+290;
+
+const watermarkYStep=
+125;
+
+for(
+let y=-80;
+y<height+160;
+y+=watermarkYStep
+){
+
+for(
+let x=-120;
+x<width+300;
+x+=watermarkXStep
+){
+
+ctx.save();
+
+ctx.translate(
+x,
+y
+);
+
+ctx.rotate(
+-25*Math.PI/180
+);
+
+ctx.fillText(
+watermark,
+0,
+0
+);
+
+ctx.restore();
+
+}
+
+}
+
+ctx.restore();
+
+/* =========================================================
+   إطار الصفحة
+========================================================= */
+
+ctx.strokeStyle=
+"#dce8e1";
+
+ctx.lineWidth=3;
+
+ctx.strokeRect(
+25,
+25,
+width-50,
+height-50
+);
+
+/* =========================================================
+   عنوان الصفحة
+========================================================= */
+
+ctx.fillStyle=
+"#087443";
+
+ctx.textAlign=
+"center";
+
+ctx.direction=
+"rtl";
+
+ctx.font=
+"bold 38px Arial";
+
+ctx.fillText(
+"مكتب عقود إيجار",
+width/2,
+72
+);
+
+ctx.fillStyle=
+"#64748b";
+
+ctx.font=
+"20px Arial";
+
+ctx.fillText(
+"طلب عقد إيجار",
+width/2,
+108
+);
+
+/* =========================================================
+   بيانات الطلب
+========================================================= */
+
+ctx.textAlign=
+"right";
+
+ctx.direction=
+"rtl";
+
+let y=165;
+
+renderedLines.forEach(
+item=>{
+
+if(
+item.type==="separator"
+){
+
+ctx.strokeStyle=
+"#dce8e1";
+
+ctx.lineWidth=2;
+
+ctx.beginPath();
+
+ctx.moveTo(
+padding,
+y-18
+);
+
+ctx.lineTo(
+width-padding,
+y-18
+);
+
+ctx.stroke();
+
+y+=12;
+
+return;
+
+}
+
+if(
+item.type==="section"
+){
+
+ctx.fillStyle=
+"#087443";
+
+ctx.font=
+`bold ${sectionFontSize}px Arial`;
+
+}else{
+
+ctx.fillStyle=
+"#17202a";
+
+ctx.font=
+`${bodyFontSize}px Arial`;
+
+}
+
+ctx.fillText(
+item.text,
+width-padding,
+y
+);
+
+y+=lineHeight;
+
+}
+);
+
+/* =========================================================
+   تحويل الصورة وحفظها
+========================================================= */
+
+canvas.toBlob(
+async function(blob){
+
+if(!blob){
 
 showError(
-"ℹ️ لحفظ النموذج كصورة على الآيفون، استخدم لقطة الشاشة من الجهاز."
+"⚠️ تعذر تجهيز صورة الطلب"
 );
+
+return;
+
+}
+
+const file=
+new File(
+[blob],
+"طلب-عقد-إيجار.png",
+{
+type:"image/png"
+}
+);
+
+/* أجهزة تدعم مشاركة الملفات */
+
+if(
+navigator.share &&
+navigator.canShare &&
+navigator.canShare({
+files:[file]
+})
+){
+
+try{
+
+await navigator.share({
+
+files:[file],
+
+title:
+"طلب عقد إيجار"
+
+});
+
+return;
+
+}catch(error){
+
+if(
+error.name===
+"AbortError"
+){
+
+return;
+
+}
+
+}
+
+}
+
+/* الأجهزة الأخرى: تنزيل مباشر */
+
+const url=
+URL.createObjectURL(
+blob
+);
+
+const link=
+document.createElement(
+"a"
+);
+
+link.href=
+url;
+
+link.download=
+"طلب-عقد-إيجار.png";
+
+document.body.appendChild(
+link
+);
+
+link.click();
+
+link.remove();
 
 setTimeout(
 function(){
 
-errorBox.style.display="none";
+URL.revokeObjectURL(
+url
+);
 
 },
-4000
+1000
+);
+
+},
+"image/png"
 );
 
 }
@@ -4954,9 +7017,13 @@ e.target.classList.remove(
 
 }
 
-if(errorBox.style.display==="block"){
+if(
+errorBox.style.display===
+"block"
+){
 
-errorBox.style.display="none";
+errorBox.style.display=
+"none";
 
 }
 
@@ -4975,9 +7042,13 @@ e.target.classList.remove(
 
 }
 
-if(errorBox.style.display==="block"){
+if(
+errorBox.style.display===
+"block"
+){
 
-errorBox.style.display="none";
+errorBox.style.display=
+"none";
 
 }
 
