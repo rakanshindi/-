@@ -782,6 +782,35 @@ margin-top:5px
 .term-extra.active{
 display:block
 }
+.terms-heading{
+margin-top:12px;
+color:#087443;
+font-size:11.5px;
+font-weight:800
+}
+
+.terms-group .terms-toggle{
+margin-top:12px
+}
+
+.terms-list.finance{
+margin-top:0
+}
+
+.term-check{
+display:flex;
+align-items:center;
+gap:7px
+}
+
+.term-check input{
+flex:none;
+width:20px;
+height:20px;
+margin:0;
+accent-color:#087443
+}
+
 .terms-foot{
 margin:4px 0 0;
 color:#64748b;
@@ -1850,6 +1879,10 @@ id="paymentMethod"
 
 </div>
 
+<div class="field span-4 terms-group" hidden>
+<div id="terms_finance" class="terms-list finance"></div>
+</div>
+
 <div
 id="durationInfo"
 class="field span-4 duration-info"
@@ -1951,7 +1984,31 @@ class="terms-unsure"
 ما أدري، اتصلوا بي وحددوها معي
 </button>
 
-<div id="termsList" class="terms-list"></div>
+<div class="terms-group">
+<div class="terms-heading">شروط أساسية (مطلوبة في منصة إيجار)</div>
+<div id="terms_must" class="terms-list"></div>
+</div>
+
+<div class="terms-group">
+<div class="terms-heading">شروط اختيارية</div>
+<div id="terms_main" class="terms-list"></div>
+</div>
+
+<div class="terms-group">
+<button
+type="button"
+id="termsMoreToggle"
+class="terms-toggle"
+aria-expanded="false"
+aria-controls="termsMoreBody"
+>
+<span>شروط أخرى</span>
+</button>
+
+<div id="termsMoreBody" hidden>
+<div id="terms_more" class="terms-list"></div>
+</div>
+</div>
 
 </div>
 
@@ -4974,168 +5031,291 @@ updateAllUnitTypes
 
 /* =========================================================
    الشروط الإضافية
+   (مطابقة لشاشة «الشروط والأحكام» في منصة إيجار، 28 ديسمبر 2026)
+
+   group:
+   must    إجباري في المنصة
+   main    اختياري
+   more    يظهر تحت «شروط أخرى»
+   finance يظهر مع المالية
+
+   check: شرط يتفعل بعلامة صح
+   inputs: خانات تظهر مع الاختيار on
 ========================================================= */
 
 const UNSURE="ما أدري، اتصلوا بي";
 
-const YES_NO=["مسموح","غير مسموح"];
+const ALLOW=["مسموح","غير مسموح"];
+
+const DAILY=["بدون","نعم، بمبلغ يومي"];
+
+const dailyInputs={
+on:"نعم، بمبلغ يومي",
+inputs:[{label:"المبلغ اليومي",unit:"ريال"}]
+};
+
+const RENEWAL_HELP="المستأجر يقدر يلغي التجديد بدون سبب، والمؤجر لازم له سبب معتمد في إيجار: تأخر السداد، أو مشكلة هيكلية، أو استخدام شخصي له أو لأقاربه. والإشعار قبل النهاية بـ 60 يوم.";
+
+const DISPUTE={
+key:"dispute",
+group:"must",
+title:"حل النزاع",
+help:"الجهة اللي تفصل بين الطرفين إذا صار خلاف.",
+options:["المركز السعودي للتحكيم العقاري","المحكمة المختصة"]
+};
+
+const DAILY_FINE={
+key:"dailyFine",
+group:"finance",
+title:"الغرامة اليومية",
+help:"على المستأجر إذا تأخر في تسليم الوحدة بعد نهاية العقد.",
+options:DAILY,
+extra:dailyInputs
+};
 
 const TERMS={
 
 "سكني":[
+DISPUTE,
 {
 key:"sublease",
+group:"main",
 title:"التأجير من الباطن",
-help:"هل يقدر المستأجر يأجر الوحدة لشخص ثاني؟",
-options:["غير مسموح","مسموح"]
+help:"يأجر المستأجر العقار لغيره بعقد جديد من الباطن.",
+options:ALLOW
 },
 {
 key:"authorities",
+group:"main",
 title:"مراجعة الجهات الحكومية",
-help:"هل يراجع المستأجر الجهات الحكومية بخصوص الوحدة؟",
-options:YES_NO
+help:"يراجع المستأجر الجهات الحكومية والرسمية بخصوص الوحدة.",
+options:ALLOW
 },
 {
 key:"improvements",
-title:"تحسينات بسيطة",
-help:"تحسينات أو تمديدات ما تغيّر أساس العقار.",
-options:YES_NO
+group:"main",
+title:"الترميمات والتحسينات",
+help:"يسوي المستأجر تحسينات ما تغيّر أساس العقار.",
+options:ALLOW
 },
 {
 key:"modification",
+group:"main",
 title:"تعديل الوحدة",
-help:"زيادة أو إزالة أو تغيير في الوحدة نفسها.",
-options:YES_NO
+help:"يعدل المستأجر الوحدة بالزيادة أو النقصان أو التغيير.",
+options:ALLOW
 },
 {
 key:"renewal",
-title:"تجديد العقد",
-help:"التلقائي يتجدد لحاله. المستأجر يقدر يلغيه بدون سبب، والمؤجر لازم له سبب معتمد في إيجار: تأخر السداد، أو مشكلة هيكلية، أو استخدام شخصي له أو لأقاربه. والإشعار قبل النهاية بـ 60 يوم.",
-options:["تلقائي","بعقد جديد"]
-},
-{
-key:"dispute",
-title:"حل الخلاف",
-help:"الجهة اللي تفصل بين الطرفين إذا صار خلاف.",
-options:["مركز التحكيم العقاري","المحكمة المختصة"]
-},
-{
-key:"termination",
-title:"الإنهاء المبكر",
-help:"يحق لأي طرف ينهي العقد بعد 365 يوم من بدايته، بإشعار 60 يوم.",
+group:"main",
+title:"التجديد التلقائي",
+help:RENEWAL_HELP,
 options:["مفعّل","غير مفعّل"]
 },
-{
-key:"handoverPenalty",
-title:"غرامة تأخير تسليم الوحدة",
-help:"مبلغ يومي على المستأجر إذا تأخر في تسليم الوحدة بعد نهاية العقد.",
-options:["بدون غرامة","بغرامة يومية"],
-extra:{on:"بغرامة يومية",money:true}
-}
+DAILY_FINE
 ],
 
 "تجاري":[
+DISPUTE,
 {
-key:"conditional",
-title:"عقد مشروط",
-help:"ما يبدأ العقد إلا بعد تحقق شرط معين. يحتاج تاريخ بداية قادم.",
-options:["لا","نعم، بشهادة إتمام البناء","نعم، بموافقة الدفاع المدني","نعم، بتوصيل الخدمات","نعم، بشرط آخر"],
-extra:{on:"نعم، بشرط آخر",placeholder:"اكتب الشرط"}
+key:"municipal",
+group:"must",
+title:"رسوم خدمات الجهات المختصة",
+help:"مين يدفع الرسوم اللي تفرضها الجهات على الوحدة؟",
+options:["المستأجر","المؤجر"]
 },
 {
-key:"activity",
-title:"تغيير النشاط التجاري",
-help:"هل يقدر المستأجر يغيّر نشاطه بعد التوقيع؟",
-options:["بموافقة المؤجر وبعقد جديد","غير مسموح"]
+key:"licenceRequirements",
+group:"must",
+title:"اشتراطات رخصة المحل",
+help:"مين يوفر الاشتراطات الأساسية لإصدار رخصة المحل؟",
+options:["المستأجر","المؤجر"]
+},
+{
+key:"opening",
+group:"must",
+title:"مهلة افتتاح المحل",
+help:"إذا ما افتتح المستأجر خلال المهلة وما تجاوب مع إشعار المؤجر، يحق للمؤجر يفسخ العقد.",
+options:["بمدة محددة"],
+extra:{
+on:"بمدة محددة",
+inputs:[
+{label:"مهلة الافتتاح",unit:"يوم"},
+{label:"مهلة التجاوب بعد الإشعار",unit:"يوم"}
+]
+}
 },
 {
 key:"sublease",
-title:"التأجير من الباطن والتنازل",
-help:"هل يقدر المستأجر يأجر الوحدة أو يتنازل عنها لغيره؟",
-options:["غير مسموح","تأجير كامل الوحدة","تأجير جزء بموافقة المؤجر","تنازل كامل بموافقة المؤجر"]
+group:"main",
+title:"التأجير من الباطن أو التنازل",
+help:"هل يقدر المستأجر يأجر الوحدة أو يتنازل عنها (تقبيل)؟",
+options:["غير مسموح","تأجير كامل الوحدة","تأجير جزء بموافقة المؤجر","تقبيل كلي أو جزئي بموافقة المؤجر"]
 },
 {
 key:"authorities",
+group:"main",
 title:"مراجعة الجهات الحكومية",
-help:"هل يراجع المستأجر الجهات الحكومية بخصوص الوحدة؟",
-options:YES_NO
+help:"يراجع المستأجر الجهات الرسمية، مثل إصدار رخصة المحل.",
+options:ALLOW
 },
 {
-key:"bills",
-title:"فواتير الخدمات",
-help:"الكهرباء والماء والغاز، يدفعها المستأجر.",
-options:["حسب الفاتورة الفعلية","مبلغ ثابت"],
-extra:{on:"مبلغ ثابت",money:true}
+key:"modification",
+group:"main",
+title:"تغيير الوحدة",
+help:"يغيّر المستأجر الوحدة بالزيادة أو النقصان أو التعديل.",
+options:ALLOW
 },
 {
-key:"municipal",
-title:"رسوم البلدية والتراخيص",
-help:"مين يدفعها؟",
-options:["على المستأجر","على المؤجر"]
+key:"decorWorks",
+group:"main",
+title:"أعمال الديكور واللوحات",
+help:"ديكور ولوحات وواجهات وكهرباء ما تغيّر أساس العقار.",
+options:ALLOW
 },
 {
-key:"decor",
-title:"الديكور عند الخروج",
-help:"حالة الوحدة لما يسلمها المستأجر في نهاية العقد.",
-options:["ترجع الوحدة مثل ما استلمها","ما ينشال الديكور الثابت إلا بموافقة المؤجر"]
+key:"activity",
+group:"main",
+title:"تغيير النشاط التجاري",
+help:"يغيّر المستأجر نشاطه المسجل بعد موافقة المؤجر.",
+options:ALLOW
 },
 {
-key:"lessorPenalty",
-title:"غرامة تأخير المؤجر",
-help:"مبلغ يومي إذا تأخر المؤجر في تسليم الوحدة.",
-options:["بدون غرامة","بغرامة يومية"],
-extra:{on:"بغرامة يومية",money:true}
-},
-{
-key:"openingPenalty",
-title:"غرامة تأخير الافتتاح",
-help:"مبلغ يومي إذا تأخر المستأجر في افتتاح المحل.",
-options:["بدون غرامة","بغرامة يومية"],
-extra:{on:"بغرامة يومية",money:true}
+key:"removal",
+group:"main",
+title:"التحسينات بعد نهاية العقد",
+help:"وش يصير على الديكور والإضافات لما يطلع المستأجر؟",
+options:["يزيلها ويرجع الوحدة مثل ما استلمها","ما يزيل الثابت إلا بموافقة المؤجر الخطية"]
 },
 {
 key:"licence",
-title:"إلغاء الرخصة عند نهاية العقد",
-help:"المستأجر يلغي رخصة المحل. هل عليه غرامة إذا تأخر؟",
-options:["بدون غرامة","بغرامة يومية"],
-extra:{on:"بغرامة يومية",money:true}
+group:"main",
+title:"إلغاء رخصة البلدية",
+help:"المستأجر يلغي رخصة المحل عند نهاية العقد.",
+options:["بدون","نعم، إلغاء فقط","نعم، وبمبلغ يومي إذا تأخر"],
+extra:{
+on:"نعم، وبمبلغ يومي إذا تأخر",
+inputs:dailyInputs.inputs
+}
+},
+{
+key:"openingPenalty",
+group:"main",
+title:"تأخر افتتاح الوحدة",
+help:"مبلغ يومي على المستأجر إذا تأخر في الافتتاح.",
+options:DAILY,
+extra:dailyInputs
+},
+{
+key:"lessorPenalty",
+group:"main",
+title:"تأخر تسليم الوحدة للمستأجر",
+help:"مبلغ يومي على المؤجر إذا تأخر في التسليم.",
+options:DAILY,
+extra:dailyInputs
 },
 {
 key:"termination",
-title:"الإنهاء المبكر",
-help:"إنهاء العقد قبل وقته بالتراضي، ويدفع الطرف اللي ينهيه 20% من الإيجار.",
+group:"main",
+title:"إنهاء العقد قبل وقته",
+help:"الطرف اللي يبي ينهي العقد يدفع 20% من قيمة الإيجار المتبقية، وبموافقة الطرف الثاني.",
 options:["مفعّل","غير مفعّل"]
 },
 {
 key:"renewal",
-title:"تجديد العقد",
-help:"التلقائي يتجدد لحاله. المستأجر يقدر يلغيه بدون سبب، والمؤجر لازم له سبب معتمد في إيجار: تأخر السداد، أو مشكلة هيكلية، أو استخدام شخصي له أو لأقاربه. والإشعار قبل النهاية بـ 60 يوم.",
-options:["تلقائي","بعقد جديد"]
+group:"main",
+title:"التجديد التلقائي",
+help:RENEWAL_HELP,
+options:["بنفس المدة","بمدة جديدة","غير مفعّل"],
+extra:{
+on:"بمدة جديدة",
+inputs:[{label:"المدة الجديدة",unit:"شهر"}]
+}
 },
 {
-key:"ads",
-title:"إعلانات المحل داخل المجمع",
-help:"وش يحتاج المستأجر قبل ما يعلن أو يسوي عروض؟",
-options:["موافقة المؤجر والتراخيص","التراخيص الرسمية فقط"],
-mallOnly:true
+key:"discounts",
+group:"more",
+title:"التخفيضات التجارية",
+help:"وش يحتاج المستأجر قبل ما يعلن عن تخفيضات؟",
+options:["موافقة المؤجر الكتابية والجهات الرسمية","موافقة الجهات الرسمية فقط"]
+},
+{
+key:"closure",
+group:"more",
+check:true,
+title:"تحديد مدة إغلاق الوحدة",
+help:"أقصى مدة يقفل فيها المستأجر الوحدة للجرد أو غيره.",
+extra:{
+inputs:[
+{label:"أيام متواصلة",unit:"يوم"},
+{label:"أيام متقطعة في السنة",unit:"يوم"}
+]
+}
+},
+{key:"safety",group:"more",check:true,title:"احتياطات الأمن والسلامة",help:"المستأجر مسؤول عن حماية الوحدة واللي فيها."},
+{key:"insurance",group:"more",check:true,title:"تأمين شامل على الوحدة",help:"المستأجر يأمّن على الوحدة وممتلكاته ويعطي المؤجر نسخة."},
+{key:"trademark",group:"more",check:true,title:"إثبات العلامة التجارية",help:"المستأجر يثبت حقه في اسم العلامة اللي يستخدمها."},
+{key:"equipment",group:"more",check:true,title:"المحافظة على التجهيزات",help:"المستأجر يحافظ على التجهيزات الكهربائية والميكانيكية."},
+{key:"smoking",group:"more",check:true,title:"منع التدخين في الأماكن المشتركة",help:"التدخين في الأماكن المخصصة فقط."},
+{key:"waste",group:"more",check:true,title:"رمي المخلفات في مكانها",help:"وعدم رمي الزيوت والمواد الصلبة في الصرف الصحي."},
+{key:"tenantManual",group:"more",check:true,title:"الإقرار بدليل المستأجر",help:"المستأجر استلم الدليل واطلع عليه ويلتزم فيه."},
+{key:"relocation",group:"more",check:true,title:"نقل المحل وقت الترميم",help:"المؤجر يوفر محل بديل بنفس المواصفات بعد موافقة المستأجر."},
+{key:"ownership",group:"more",check:true,title:"بقاء العقد إذا انباع العقار",help:"عقد المستأجر يكمل لين تنتهي مدته."},
+{key:"mallManual",group:"more",check:true,title:"للمراكز التجارية: دليل المركز",help:"الطرفين يلتزمون بدليل المركز التجاري."},
+{key:"mallHours",group:"more",check:true,title:"للمراكز التجارية: مواعيد الفتح والإغلاق",help:"المستأجر يلتزم بمواعيد المركز."},
+{key:"loading",group:"more",check:true,title:"للمراكز التجارية: التحميل والتفريغ",help:"يكون في الأوقات المحددة بدليل المركز."},
+{key:"insulation",group:"more",check:true,title:"عزل الأرضية",help:"على المستأجر، إذا كان نشاطه يستخدم الماء والصرف الصحي."},
+{key:"phoneLines",group:"more",check:true,title:"إلغاء أو نقل خطوط الهاتف",help:"على المستأجر بعد نهاية العقد."},
+DAILY_FINE,
+{
+key:"bills",
+group:"finance",
+title:"فواتير الخدمات",
+help:"الكهرباء والماء والغاز، يدفعها المستأجر.",
+options:["حسب الاستهلاك الفعلي","مبلغ ثابت"],
+extra:{
+on:"مبلغ ثابت",
+inputs:[{label:"المبلغ",unit:"ريال"}]
+}
 }
 ]
 
 };
 
+const TERM_GROUPS=["must","main","more","finance"];
+
 const termsBox=document.getElementById("termsBox");
-const termsList=document.getElementById("termsList");
 
 /* نحفظ اختيارات كل نوع لحاله */
 const termAnswers={"سكني":{},"تجاري":{}};
 
-function currentTerms(){
+function currentTerms(group){
 
 return (TERMS[contractType.value]||[])
 .filter(
 term=>
-!term.mallOnly ||
-propertyType.value.includes("مجمع تجاري")
+!group || term.group===group
+);
+
+}
+
+function termAnswer(term){
+
+const answers=
+termAnswers[contractType.value];
+
+return answers[term.key]||
+(answers[term.key]={value:"",extra:[]});
+
+}
+
+function extraVisible(term,answer){
+
+return Boolean(term.extra) &&
+Boolean(answer.value) &&
+(
+term.check ||
+answer.value===term.extra.on
 );
 
 }
@@ -5143,36 +5323,31 @@ propertyType.value.includes("مجمع تجاري")
 /* عنوان الزر، ومعه عدد الشروط اللي اختارها العميل */
 function updateTermsTitle(){
 
-const answers=
-termAnswers[contractType.value]||{};
-
 const count=
 currentTerms().filter(
-term=>answers[term.key]?.value
+term=>
+term.group!=="finance" &&
+termAnswer(term).value
 ).length;
 
 document
 .getElementById("termsTitle")
 .textContent=
-(
-contractType.value==="سكني"
-?
-"الشروط الإضافية للعقد السكني (اختياري)"
-:
-"الشروط الإضافية للعقد التجاري (اختياري)"
-)+
+`الشروط الإضافية للعقد ال${contractType.value} (اختياري)`+
 (count?` - تم اختيار ${count}`:"");
 
 }
 
+function bindToggle(buttonId,bodyId){
+
 document
-.getElementById("termsToggle")
+.getElementById(buttonId)
 .addEventListener(
 "click",
 function(){
 
 const body=
-document.getElementById("termsBody");
+document.getElementById(bodyId);
 
 body.hidden=!body.hidden;
 
@@ -5184,102 +5359,165 @@ String(!body.hidden)
 }
 );
 
+}
+
+bindToggle("termsToggle","termsBody");
+bindToggle("termsMoreToggle","termsMoreBody");
+
 function renderTerms(){
 
-const terms=currentTerms();
+const active=
+Boolean(TERMS[contractType.value]);
 
 termsBox.classList.toggle(
 "active",
-terms.length>0
+active
 );
 
-termsList.innerHTML="";
+TERM_GROUPS.forEach(
+group=>{
 
-if(!terms.length)return;
+const terms=
+active?currentTerms(group):[];
 
-updateTermsTitle();
+const list=
+document.getElementById("terms_"+group);
 
-const answers=
-termAnswers[contractType.value];
+list.innerHTML="";
+
+list.closest(".terms-group").hidden=
+!terms.length;
 
 terms.forEach(
-term=>{
+term=>
+list.appendChild(
+createTerm(term)
+)
+);
 
-const saved=
-answers[term.key]||
-(answers[term.key]={value:"",extra:""});
+}
+);
+
+if(active)updateTermsTitle();
+
+}
+
+function createTerm(term){
+
+const answer=termAnswer(term);
 
 const box=
 document.createElement("div");
 
 box.className="term";
 
-const extra=
-term.extra
+const id="term_"+term.key;
+
+const inputs=
+(term.extra?.inputs||[])
+.map(
+(input,index)=>`
+<label for="${id}_${index}">${input.label} (${input.unit})</label>
+<input id="${id}_${index}" data-index="${index}" inputmode="decimal" data-num="${input.unit==="ريال"?"dec":"int"}">
+`
+)
+.join("");
+
+box.innerHTML=
+(
+term.check
 ?
-`<input
-class="term-extra"
-aria-label="${term.extra.money?"المبلغ بالريال":term.extra.placeholder}"
-placeholder="${term.extra.money?"المبلغ بالريال":term.extra.placeholder}"
-${term.extra.money?'inputmode="decimal" data-num="dec"':""}
->`
-:
-"";
-
-box.innerHTML=`
-<label for="term_${term.key}">${term.title}</label>
+`
+<label class="term-check" for="${id}">
+<input type="checkbox" id="${id}">
+<span>${term.title}</span>
+</label>
 <p class="term-help">${term.help}</p>
-<select id="term_${term.key}"></select>
-${extra}
-`;
+`
+:
+`
+<label for="${id}">${term.title}</label>
+<p class="term-help">${term.help}</p>
+<select id="${id}"></select>
+`
+)+
+(
+inputs
+?
+`<div class="term-extra">${inputs}</div>`
+:
+""
+);
 
-const select=
-box.querySelector("select");
+const control=
+box.querySelector("#"+id);
 
-const input=
-box.querySelector("input");
+const extra=
+box.querySelector(".term-extra");
+
+if(term.check){
+
+control.checked=
+Boolean(answer.value);
+
+}else{
 
 fillOptions(
-select,
+control,
 [{items:[...term.options,UNSURE]}]
 );
 
-select.value=saved.value;
+control.value=answer.value;
+
+}
 
 const showExtra=()=>
-input?.classList.toggle(
+extra?.classList.toggle(
 "active",
-select.value===term.extra.on
+extraVisible(term,answer)
 );
 
-select.addEventListener(
+control.addEventListener(
 "change",
 function(){
-saved.value=select.value;
+
+answer.value=
+term.check
+?
+(control.checked?"نعم":"")
+:
+control.value;
+
 showExtra();
 updateTermsTitle();
+
 }
 );
 
-if(input){
+box
+.querySelectorAll("[data-index]")
+.forEach(
+input=>{
 
-input.value=saved.extra;
+const index=
+Number(input.dataset.index);
+
+input.value=
+answer.extra[index]||"";
 
 input.addEventListener(
 "input",
 function(){
-saved.extra=input.value.trim();
+answer.extra[index]=input.value.trim();
 }
 );
 
 }
+);
 
 showExtra();
 
-termsList.appendChild(box);
-
-}
-);
+return box;
 
 }
 
@@ -5290,11 +5528,13 @@ document
 function(){
 
 /* ما نغيّر الشروط اللي اختارها العميل */
-currentTerms().forEach(
+[
+...currentTerms("must"),
+...currentTerms("main")
+].forEach(
 term=>{
 
-const answer=
-termAnswers[contractType.value][term.key];
+const answer=termAnswer(term);
 
 if(!answer.value)answer.value=UNSURE;
 
@@ -5306,65 +5546,105 @@ renderTerms();
 }
 );
 
-function getTermLines(){
+function termExtraText(term){
 
-const answers=
-termAnswers[contractType.value]||{};
+const answer=termAnswer(term);
+
+if(!extraVisible(term,answer))return "";
+
+const parts=
+term.extra.inputs
+.map(
+(input,index)=>{
+
+const value=answer.extra[index];
+
+if(!value)return "";
+
+return (term.extra.inputs.length>1?input.label+" ":"")+
+messageMoney(Number(value))+" "+input.unit;
+
+}
+)
+.filter(Boolean);
+
+return ` (${parts.join("، ")||"يتحدد معكم"})`;
+
+}
+
+function termLine(term){
+
+return `- ${term.title}: ${termAnswer(term).value}${termExtraText(term)}`;
+
+}
+
+function getFinanceTermLines(){
+
+return currentTerms("finance")
+.filter(term=>termAnswer(term).value)
+.map(termLine);
+
+}
+
+function getTermLines(){
 
 const chosen=
 currentTerms().filter(
-term=>answers[term.key]?.value
+term=>
+term.group!=="finance" &&
+termAnswer(term).value
 );
 
-const unsure=
-chosen.filter(
-term=>answers[term.key].value===UNSURE
-);
+const lines=[];
 
-const lines=
+const titles=
+filter=>
 chosen
-.filter(term=>!unsure.includes(term))
-.map(
-term=>{
+.filter(filter)
+.map(term=>term.title+(term.check?termExtraText(term):""))
+.join("، ");
 
-const answer=answers[term.key];
+const addGroup=
+(label,text)=>{
+if(text)lines.push(`- ${label}: ${text}`);
+};
 
-let extra="";
+const value=
+term=>termAnswer(term).value;
 
-if(term.extra?.on===answer.value){
+const simple=
+term=>
+term.check ||
+value(term)===UNSURE ||
+term.options===ALLOW;
 
-extra=
-!answer.extra
-?
-" (يتحدد معكم)"
-:
-term.extra.money
-?
-` (${messageMoney(Number(answer.extra))} ريال)`
-:
-` (${answer.extra})`;
-
-}
-
-return `- ${term.title}: ${answer.value}${extra}`;
-
-}
+chosen
+.filter(term=>!simple(term))
+.forEach(
+term=>
+lines.push(termLine(term))
 );
 
-if(unsure.length){
-
-lines.push(
-"- 📞 يبي توضيح: "+
-(
-unsure.length===currentTerms().length
-?
-"كل الشروط"
-:
-unsure.map(term=>term.title).join("، ")
-)
+/* نجمع المتشابه في سطر حتى ما تطول رسالة الواتساب */
+addGroup(
+"✅ مسموح للمستأجر",
+titles(term=>value(term)==="مسموح")
 );
 
-}
+addGroup(
+"⛔ غير مسموح للمستأجر",
+titles(term=>term.options===ALLOW && value(term)==="غير مسموح")
+);
+
+addGroup(
+"شروط أخرى مفعّلة",
+titles(term=>term.check)
+);
+
+addGroup(
+"📞 يبي توضيح",
+titles(term=>value(term)===UNSURE)
+);
 
 return lines;
 
@@ -7429,6 +7709,10 @@ addLine(
 financeLines,
 "طريقة دفع الإيجار",
 d.get("paymentMethod")
+);
+
+financeLines.push(
+...getFinanceTermLines()
 );
 
 addLine(
