@@ -7,6 +7,12 @@
 
 <title>مكتب عقود إيجار | طلب عقد إيجار</title>
 
+<meta name="description" content="اطلب عقد إيجار إلكتروني موثق، سكني أو تجاري، عن بعد. عبّ بيانات العقد وأرسلها عبر واتساب. للتواصل: 0536305035">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="مكتب عقود إيجار | طلب عقد إيجار">
+<meta property="og:description" content="عبّ بيانات عقد الإيجار وأرسلها لنا عبر واتساب.">
+
 <style>
 *{box-sizing:border-box}
 
@@ -648,6 +654,13 @@ height:36px
 margin-bottom:4px
 }
 }
+
+.payment-table-box{max-height:560px;overflow:auto}
+
+@media(max-width:768px){
+.dynamic-section .field{grid-column:span 2}
+}
+
 </style>
 </head>
 
@@ -670,6 +683,10 @@ margin-bottom:4px
 
 <div class="info-note">
 البيانات المطلوبة مطابقة لمنصة إيجار الإلكترونية الرسمية.
+</div>
+
+<div class="info-note">
+🔒 الموقع ما يحفظ بياناتك. تنرسل لنا عبر واتساب عند ضغطك زر الإرسال، لإعداد عقدك.
 </div>
 
 </header>
@@ -1426,6 +1443,7 @@ id="tenantNext">
 </label>
 
 <input
+required
 name="propertyAddress"
 placeholder="أدخل العنوان الوطني أو الصق رابط قوقل ماب"
 >
@@ -1438,7 +1456,9 @@ placeholder="أدخل العنوان الوطني أو الصق رابط قوق�
 نوع العقار <span class="req">*</span>
 </label>
 
-<select name="propertyType">
+<select
+required
+name="propertyType">
 
 <option value="">اختر</option>
 
@@ -1460,7 +1480,9 @@ placeholder="أدخل العنوان الوطني أو الصق رابط قوق�
 استخدام العقار <span class="req">*</span>
 </label>
 
-<select name="usage">
+<select
+required
+name="usage">
 
 <option value="">اختر</option>
 
@@ -1506,8 +1528,8 @@ placeholder="أدخل العنوان الوطني أو الصق رابط قوق�
 
 <input
 name="parking"
-type="number"
-min="0"
+type="text"
+data-num="int"
 inputmode="numeric"
 placeholder="إذا لا يوجد اكتب 0"
 >
@@ -1521,9 +1543,10 @@ placeholder="إذا لا يوجد اكتب 0"
 </label>
 
 <input
+required
 name="floors"
-type="number"
-min="0"
+type="text"
+data-num="int"
 inputmode="numeric"
 >
 
@@ -1536,9 +1559,10 @@ inputmode="numeric"
 </label>
 
 <input
+required
 name="unitsPerFloor"
-type="number"
-min="0"
+type="text"
+data-num="int"
 inputmode="numeric"
 >
 
@@ -1634,6 +1658,7 @@ data-calendar-target="startDate">
 </label>
 
 <select
+required
 name="duration"
 id="duration"
 >
@@ -1653,11 +1678,12 @@ id="duration"
 </label>
 
 <input
+required
 name="annualRent"
 id="annualRent"
-type="number"
-min="0"
-inputmode="numeric"
+type="text"
+data-num="dec"
+inputmode="decimal"
 placeholder="مثال: 25000"
 >
 
@@ -1670,6 +1696,7 @@ placeholder="مثال: 25000"
 </label>
 
 <select
+required
 name="paymentMethod"
 id="paymentMethod"
 >
@@ -1679,19 +1706,19 @@ id="paymentMethod"
 </option>
 
 <option value="سنوي">
-سنوي (دفعة واحدة)
+سنوي (دفعة كل سنة)
 </option>
 
 <option value="نصف سنوي">
-نصف سنوي (دفعتين)
+نصف سنوي (دفعة كل 6 أشهر)
 </option>
 
 <option value="ربع سنوي">
-ربع سنوي (4 دفعات)
+ربع سنوي (دفعة كل 3 أشهر)
 </option>
 
 <option value="شهري">
-شهري (12 دفعة)
+شهري (دفعة كل شهر)
 </option>
 
 </select>
@@ -1967,22 +1994,48 @@ const MAX_UNITS=15;
    منع القيم السالبة
 ========================================================= */
 
-form.addEventListener(
+/* يحول الأرقام العربية إلى إنجليزية قبل أي معالجة أخرى */
+
+function toLatinDigits(value){
+
+return String(value||"")
+.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x0660)
+.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-0x06F0);
+
+}
+
+document.addEventListener(
 "input",
 function(e){
 
-if(
-e.target &&
-e.target.type==="number" &&
-e.target.value!=="" &&
-Number(e.target.value)<0
-){
+const el=e.target;
 
-e.target.value="0";
+if(!el || el.tagName!=="INPUT" || !el.inputMode)return;
+
+let v=toLatinDigits(el.value);
+
+if(el.dataset.num==="int"){
+
+v=v.replace(/\D/g,"");
 
 }
 
+if(el.dataset.num==="dec"){
+
+v=v.replace(/٫/g,".").replace(/[^\d.]/g,"");
+
+const dot=v.indexOf(".");
+
+if(dot>=0){
+v=v.slice(0,dot+1)+v.slice(dot+1).replace(/\./g,"");
 }
+
+}
+
+if(v!==el.value)el.value=v;
+
+},
+true
 );
 
 /* =========================================================
@@ -2545,6 +2598,9 @@ getDateDisplay(target);
 
 function openCalendar(target){
 
+activePaymentIndex=null;
+
+
 activeCalendarTarget=
 target;
 
@@ -3062,6 +3118,18 @@ btn.disabled=true;
 
 }
 
+/* الميلاد وتاريخ الصك ما يكونون في المستقبل */
+
+if(
+activePaymentIndex===null &&
+isPastOnlyDate(activeCalendarTarget) &&
+g>todayDate()
+){
+
+btn.disabled=true;
+
+}
+
 btn.addEventListener(
 "click",
 function(){
@@ -3079,6 +3147,12 @@ btn
 );
 
 }
+
+}
+
+function isPastOnlyDate(name){
+
+return /Dob$/.test(name||"") || name==="deedDate";
 
 }
 
@@ -3176,23 +3250,9 @@ document
 .getElementById("calendarOverlay")
 .classList.remove("active");
 
-const rent=
-parseFloat(annualRent.value);
-
-const settings=
-getPaymentSettings();
-
-if(
-settings &&
-Number.isFinite(rent)
-){
-
 renderPaymentRows(
-rent/settings.count,
 paymentDatesLocked()
 );
-
-}
 
 return;
 
@@ -3422,6 +3482,10 @@ false
 
 deedSec.classList.add(
 "active"
+);
+
+lessorCategory.dispatchEvent(
+new Event("change")
 );
 
 }
@@ -3934,6 +3998,28 @@ return false;
 
 }
 
+if(
+field.dataset.numberType==="phone" &&
+!value.startsWith("05")
+){
+
+showError(
+"⚠️ رقم الجوال يجب أن يبدأ بـ 05"
+);
+
+field.classList.add(
+"field-error"
+);
+
+field.scrollIntoView({
+behavior:"smooth",
+block:"center"
+});
+
+return false;
+
+}
+
 }
 
 return true;
@@ -4126,101 +4212,12 @@ document
 "click",
 function(){
 
-if(isSubcontract()){
-
-const primary=
-document.getElementById(
-"primaryContractNumber"
-);
-
-if(!primary.value.trim()){
-
-showError(
-"⚠️ يرجى إدخال رقم العقد الأساسي"
-);
-
-primary.classList.add(
-"field-error"
-);
-
-primary.scrollIntoView({
-behavior:"smooth",
-block:"center"
-});
-
-return;
-
-}
+if(!validateLessor())return;
 
 errorBox.style.display=
 "none";
 
-step3.classList.add(
-"active"
-);
-
-step3.scrollIntoView({
-behavior:"smooth",
-block:"start"
-});
-
-return;
-
-}
-
-if(!lessorCategory.value){
-
-showError(
-"⚠️ يرجى اختيار صفة المؤجر"
-);
-
-lessorCategory.classList.add(
-"field-error"
-);
-
-lessorCategory.scrollIntoView({
-behavior:"smooth",
-block:"center"
-});
-
-return;
-
-}
-
-if(
-!validateSection(step2)
-)return;
-
-if(
-lessorCategory.value===
-"شركة أو مؤسسة بالسجل التجاري"
-){
-
-if(
-!validateCR(
-"lessorCr",
-"رقم السجل التجاري للمؤجر"
-)
-)return;
-
-}
-
-if(
-!validatePhoneAndIdentitySection(step2)
-)
-return;
-
-if(
-!validateDeed()
-)
-return;
-
-errorBox.style.display=
-"none";
-
-step3.classList.add(
-"active"
-);
+step3.classList.add("active");
 
 step3.scrollIntoView({
 behavior:"smooth",
@@ -4233,6 +4230,83 @@ block:"start"
 /* =========================================================
    التحقق من الصك
 ========================================================= */
+
+function failField(field,message){
+
+showError(message);
+
+field.classList.add("field-error");
+
+field.scrollIntoView({
+behavior:"smooth",
+block:"center"
+});
+
+return false;
+
+}
+
+function validateLessor(){
+
+if(isSubcontract()){
+
+const primary=
+document.getElementById("primaryContractNumber");
+
+return primary.value.trim()
+?
+true
+:
+failField(primary,"⚠️ يرجى إدخال رقم العقد الأساسي");
+
+}
+
+if(!lessorCategory.value)
+return failField(lessorCategory,"⚠️ يرجى اختيار صفة المؤجر");
+
+if(!validateSection(step2))return false;
+
+if(
+lessorCategory.value==="شركة أو مؤسسة بالسجل التجاري" &&
+!validateCR("lessorCr","رقم السجل التجاري للمؤجر")
+)return false;
+
+return validatePhoneAndIdentitySection(step2) &&
+validateDeed();
+
+}
+
+function validateTenant(){
+
+if(!tenantCategory.value)
+return failField(tenantCategory,"⚠️ يرجى اختيار صفة المستأجر");
+
+if(!validateSection(step3))return false;
+
+if(
+tenantCategory.value==="شركة أو مؤسسة بالسجل التجاري" &&
+!validateCR("tenantCr","رقم السجل التجاري للمستأجر")
+)return false;
+
+return validatePhoneAndIdentitySection(step3);
+
+}
+
+function validateProperty(){
+
+if(isSubcontract())return true;
+
+if(!validateSection(step4))return false;
+
+if(!(Number(floors.value)>0))
+return failField(floors,"⚠️ عدد الأدوار يجب أن يكون 1 أو أكثر");
+
+if(!(Number(unitsPerFloor.value)>0))
+return failField(unitsPerFloor,"⚠️ عدد الوحدات بكل دور يجب أن يكون 1 أو أكثر");
+
+return true;
+
+}
 
 function validateDeed(){
 
@@ -4306,75 +4380,20 @@ document
 "click",
 function(){
 
-if(!tenantCategory.value){
-
-showError(
-"⚠️ يرجى اختيار صفة المستأجر"
-);
-
-tenantCategory.classList.add(
-"field-error"
-);
-
-tenantCategory.scrollIntoView({
-behavior:"smooth",
-block:"center"
-});
-
-return;
-
-}
-
-if(
-!validateSection(step3)
-)
-return;
-
-if(
-tenantCategory.value===
-"شركة أو مؤسسة بالسجل التجاري"
-){
-
-if(
-!validateCR(
-"tenantCr",
-"رقم السجل التجاري للمستأجر"
-)
-)return;
-
-}
-
-if(
-!validatePhoneAndIdentitySection(step3)
-)
-return;
+if(!validateTenant())return;
 
 errorBox.style.display=
 "none";
 
-if(isSubcontract()){
+const next=
+isSubcontract()?step5:step4;
 
-step5.classList.add(
-"active"
-);
+next.classList.add("active");
 
-step5.scrollIntoView({
+next.scrollIntoView({
 behavior:"smooth",
 block:"start"
 });
-
-}else{
-
-step4.classList.add(
-"active"
-);
-
-step4.scrollIntoView({
-behavior:"smooth",
-block:"start"
-});
-
-}
 
 }
 );
@@ -4517,6 +4536,7 @@ name="area_${unitNumber}"
 class="unit-area"
 data-unit-field="area"
 inputmode="decimal"
+data-num="dec"
 >
 
 </div>
@@ -4586,8 +4606,9 @@ data-unit-field="kitchenCabinets"
 
 <input
 name="bedrooms_${unitNumber}"
-type="number"
-min="0"
+type="text"
+inputmode="numeric"
+data-num="int"
 data-unit-field="bedrooms"
 >
 
@@ -4601,8 +4622,9 @@ data-unit-field="bedrooms"
 
 <input
 name="livingRooms_${unitNumber}"
-type="number"
-min="0"
+type="text"
+inputmode="numeric"
+data-num="int"
 data-unit-field="livingRooms"
 >
 
@@ -4616,8 +4638,9 @@ data-unit-field="livingRooms"
 
 <input
 name="bathrooms_${unitNumber}"
-type="number"
-min="0"
+type="text"
+inputmode="numeric"
+data-num="int"
 data-unit-field="bathrooms"
 >
 
@@ -4631,8 +4654,9 @@ data-unit-field="bathrooms"
 
 <input
 name="kitchens_${unitNumber}"
-type="number"
-min="0"
+type="text"
+inputmode="numeric"
+data-num="int"
 data-unit-field="kitchens"
 >
 
@@ -4646,8 +4670,9 @@ data-unit-field="kitchens"
 
 <input
 name="majlis_${unitNumber}"
-type="number"
-min="0"
+type="text"
+inputmode="numeric"
+data-num="int"
 data-unit-field="majlis"
 >
 
@@ -4661,8 +4686,9 @@ data-unit-field="majlis"
 
 <input
 name="storage_${unitNumber}"
-type="number"
-min="0"
+type="text"
+inputmode="numeric"
+data-num="int"
 data-unit-field="storage"
 >
 
@@ -4671,13 +4697,14 @@ data-unit-field="storage"
 <div class="field">
 
 <label>
-عدد مكيات سبلت
+عدد مكيفات سبلت
 </label>
 
 <input
 name="splitAC_${unitNumber}"
-type="number"
-min="0"
+type="text"
+inputmode="numeric"
+data-num="int"
 data-unit-field="splitAC"
 >
 
@@ -4691,8 +4718,9 @@ data-unit-field="splitAC"
 
 <input
 name="windowAC_${unitNumber}"
-type="number"
-min="0"
+type="text"
+inputmode="numeric"
+data-num="int"
 data-unit-field="windowAC"
 >
 
@@ -4927,17 +4955,12 @@ document
 "click",
 function(){
 
-if(
-!validateSection(step4)
-)
-return;
+if(!validateProperty())return;
 
 errorBox.style.display=
 "none";
 
-step5.classList.add(
-"active"
-);
+step5.classList.add("active");
 
 step5.scrollIntoView({
 behavior:"smooth",
@@ -4985,7 +5008,7 @@ m===1
 ?
 "شهر واحد"
 :
-m+" أشهر",
+(m===2?"شهرين":m===11?"11 شهر":m+" أشهر"),
 m
 );
 
@@ -4998,7 +5021,7 @@ y++
 ){
 
 addDuration(
-y+" سنة",
+(y===2?"سنتين":y<=10?y+" سنوات":y+" سنة"),
 y*12
 );
 
@@ -5172,34 +5195,34 @@ today
 
 function getPaymentSettings(){
 
-const method=
-paymentMethod.value;
+const months={
+"شهري":1,
+"ربع سنوي":3,
+"نصف سنوي":6,
+"سنوي":12
+}[paymentMethod.value];
 
-if(method==="شهري")
+const total=
+Number(duration.value);
+
+if(!months || !total)return null;
+
 return{
-count:12,
-months:1
+months,
+total,
+count:Math.ceil(total/months)
 };
 
-if(method==="ربع سنوي")
-return{
-count:4,
-months:3
-};
+}
 
-if(method==="نصف سنوي")
-return{
-count:2,
-months:6
-};
+let paymentAmounts=[];
 
-if(method==="سنوي")
-return{
-count:1,
-months:12
-};
+function getTotalRent(){
 
-return null;
+return Math.round(
+parseFloat(annualRent.value)*
+Number(duration.value)/12*100
+)/100;
 
 }
 
@@ -5217,6 +5240,8 @@ paymentLock.classList.remove(
 
 paymentDates=[];
 
+paymentAmounts=[];
+
 const rent=
 parseFloat(
 annualRent.value
@@ -5227,7 +5252,7 @@ getPaymentSettings();
 
 if(
 !Number.isFinite(rent) ||
-rent<0 ||
+rent<=0 ||
 !settings ||
 !startDate.value
 )
@@ -5237,9 +5262,6 @@ const start=
 parseDate(
 startDate.value
 );
-
-const amount=
-rent/settings.count;
 
 const locked=
 paymentDatesLocked();
@@ -5255,6 +5277,11 @@ paymentLock.classList.add(
 
 }
 
+const totalRent=
+getTotalRent();
+
+let remaining=totalRent;
+
 for(
 let i=0;
 i<settings.count;
@@ -5268,10 +5295,22 @@ i*settings.months
 )
 );
 
+/* الدفعة الأخيرة تأخذ المتبقي */
+
+const amount=
+i===settings.count-1
+?
+Math.round(remaining*100)/100
+:
+Math.round(rent*settings.months/12*100)/100;
+
+paymentAmounts.push(amount);
+
+remaining-=amount;
+
 }
 
 renderPaymentRows(
-amount,
 locked
 );
 
@@ -5280,13 +5319,12 @@ paymentTableBox.classList.add(
 );
 
 paymentTotal.textContent=
-formatMoney(rent)+
+formatMoney(totalRent)+
 " ريال";
 
 }
 
 function renderPaymentRows(
-amount,
 locked
 ){
 
@@ -5360,7 +5398,7 @@ document.createElement(
 );
 
 amountCell.textContent=
-formatMoney(amount)+
+formatMoney(paymentAmounts[index])+
 " ريال";
 
 row.appendChild(
@@ -5513,39 +5551,76 @@ maximumFractionDigits:2
 
 function getPaymentSummary(){
 
-const rent=
-parseFloat(
-annualRent.value
-);
-
 const settings=
 getPaymentSettings();
 
-if(
-!Number.isFinite(rent) ||
-!settings ||
-!paymentDates.length
-){
+if(!settings || !paymentDates.length)return "";
 
-return "";
+const line=i=>
+`${i+1}. ${messageDate(paymentDates[i])} - ${messageMoney(paymentAmounts[i])} ريال`;
 
-}
+const last=
+paymentDates.length-1;
 
-const amount=
-rent/settings.count;
+if(paymentDates.length<=24){
 
-let result="";
-
-paymentDates.forEach(
-(date,index)=>{
-
-result+=
-`${index+1}. ${formatPaymentDate(date)} - ${formatMoney(amount)} ريال\n`;
+return paymentDates
+.map((_,i)=>line(i))
+.join("\n");
 
 }
+
+/* العقود الطويلة: ملخص حتى ما تطول رسالة الواتساب،
+   مع أي دفعة تغير موعدها يدويا */
+
+const start=
+parseDate(startDate.value);
+
+const shown=
+paymentDates
+.map((_,i)=>i)
+.filter(i=>
+i===0 ||
+i===last ||
+dateKey(paymentDates[i])!==
+dateKey(addMonths(start,i*settings.months))
 );
 
-return result.trim();
+return [
+`عدد الدفعات: ${paymentDates.length} (${paymentMethod.value})`,
+...shown.map(line)
+].join("\n");
+
+}
+
+function messageMoney(number){
+
+return new Intl.NumberFormat(
+"en-US",
+{maximumFractionDigits:2}
+).format(number);
+
+}
+
+/* التاريخ في الرسالة: هجري وميلادي مع بعض */
+
+function messageDate(value){
+
+const date=
+typeof value==="string"
+?
+parseDate(value)
+:
+value;
+
+if(!date)return "";
+
+const h=
+gregorianToHijri(date);
+
+const two=n=>String(n).padStart(2,"0");
+
+return `${h.year}/${two(h.month)}/${two(h.day)}هـ (${dateKey(date).replace(/-/g,"/")}م)`;
 
 }
 
@@ -5619,9 +5694,9 @@ getFieldValue(
 ),
 
 floor:
-getFieldValue(
-"floor"
-),
+card.querySelector(
+'[data-unit-field="floor"]'
+).value.trim(),
 
 area:
 getFieldValue(
@@ -5706,17 +5781,33 @@ getFieldValue(
 
 function validateFinal(){
 
-if(
-!validateSection(step5)
-)
+if(!contractType.value)
+return failField(contractType,"⚠️ يرجى اختيار نوع العقد");
+
+if(!validateLessor())return false;
+
+if(step3.classList.contains("active")){
+
+if(!validateTenant())return false;
+
+}
+
+if(!step5.classList.contains("active")){
+
+showError("⚠️ يرجى إكمال جميع خطوات الطلب");
+
 return false;
 
-if(
-!validate90DayRule()
-)
-return false;
+}
 
-return true;
+if(!validateProperty())return false;
+
+if(!validateSection(step5))return false;
+
+if(!(Number(annualRent.value)>0))
+return failField(annualRent,"⚠️ قيمة الإيجار يجب أن تكون أكبر من صفر");
+
+return validate90DayRule();
 
 }
 
@@ -5827,7 +5918,7 @@ d.get("lessorId")
 addLine(
 lines,
 "الميلاد",
-d.get("lessorDob")
+messageDate(d.get("lessorDob"))
 );
 
 addLine(
@@ -5862,7 +5953,7 @@ d.get("lessorRepId")
 addLine(
 lines,
 "ميلاد الممثل",
-d.get("lessorRepDob")
+messageDate(d.get("lessorRepDob"))
 );
 
 addLine(
@@ -5899,7 +5990,7 @@ d.get("lessorAgentId")
 addLine(
 lines,
 "ميلاد الوكيل",
-d.get("lessorAgentDob")
+messageDate(d.get("lessorAgentDob"))
 );
 
 addLine(
@@ -5925,7 +6016,7 @@ d.get("deedNumber")
 addLine(
 lines,
 "تاريخ الصك",
-d.get("deedDate")
+messageDate(d.get("deedDate"))
 );
 
 if(
@@ -5966,7 +6057,7 @@ d.get("tenantId")
 addLine(
 tenantLines,
 "الميلاد",
-d.get("tenantDob")
+messageDate(d.get("tenantDob"))
 );
 
 addLine(
@@ -6001,7 +6092,7 @@ d.get("tenantRepId")
 addLine(
 tenantLines,
 "ميلاد الممثل",
-d.get("tenantRepDob")
+messageDate(d.get("tenantRepDob"))
 );
 
 addLine(
@@ -6038,7 +6129,7 @@ d.get("tenantAgentId")
 addLine(
 tenantLines,
 "ميلاد الوكيل",
-d.get("tenantAgentDob")
+messageDate(d.get("tenantAgentDob"))
 );
 
 addLine(
@@ -6099,11 +6190,13 @@ propertyLines,
 d.get("elevators")
 );
 
-addLine(
-propertyLines,
-"عدد المواقف في كامل العقار",
-d.get("parking")
+if(d.get("parking")){
+
+propertyLines.push(
+`- عدد المواقف في كامل العقار: ${d.get("parking")}`
 );
+
+}
 
 addLine(
 propertyLines,
@@ -6162,10 +6255,8 @@ unitLines,
 unit.type
 );
 
-addLine(
-unitLines,
-"الطابق",
-unit.floor
+unitLines.push(
+`- الطابق: ${unit.floor}`
 );
 
 addLine(
@@ -6230,7 +6321,7 @@ unit.storage
 
 addLine(
 unitLines,
-"عدد مكيات سبلت",
+"عدد مكيفات سبلت",
 unit.splitAC
 );
 
@@ -6278,13 +6369,13 @@ let financeLines=[
 addLine(
 financeLines,
 "تاريخ بداية العقد",
-d.get("startDate")
+messageDate(d.get("startDate"))
 );
 
 const durationText=
 duration.options[
 duration.selectedIndex
-]?.textContent||
+]?.textContent.trim()||
 d.get("duration");
 
 addLine(
@@ -6303,7 +6394,7 @@ financeLines,
 "قيمة الإيجار السنوي",
 rentValue
 ?
-rentValue+" ريال"
+messageMoney(Number(rentValue))+" ريال"
 :
 ""
 );
@@ -6312,6 +6403,12 @@ addLine(
 financeLines,
 "طريقة دفع الإيجار",
 d.get("paymentMethod")
+);
+
+addLine(
+financeLines,
+"إجمالي الإيجار لكامل المدة",
+messageMoney(getTotalRent())+" ريال"
 );
 
 if(
@@ -6387,47 +6484,6 @@ if(
 !validateFinal()
 )
 return;
-
-if(
-!validatePhoneAndIdentitySection(step2)
-)
-return;
-
-if(
-!validatePhoneAndIdentitySection(step3)
-)
-return;
-
-if(
-!isSubcontract() &&
-lessorCategory.value===
-"شركة أو مؤسسة بالسجل التجاري"
-){
-
-if(
-!validateCR(
-"lessorCr",
-"رقم السجل التجاري للمؤجر"
-)
-)
-return;
-
-}
-
-if(
-tenantCategory.value===
-"شركة أو مؤسسة بالسجل التجاري"
-){
-
-if(
-!validateCR(
-"tenantCr",
-"رقم السجل التجاري للمستأجر"
-)
-)
-return;
-
-}
 
 const url=
 "https://wa.me/"+
