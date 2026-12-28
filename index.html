@@ -782,6 +782,10 @@ margin-top:5px
 .term-extra.active{
 display:block
 }
+.terms-ready{
+margin:6px 0 0
+}
+
 .terms-heading{
 margin-top:12px;
 color:#087443;
@@ -1970,10 +1974,14 @@ aria-controls="termsBody"
 <span id="termsTitle"></span>
 </button>
 
+<p class="terms-intro terms-ready">
+✅ الشروط الأساسية مختارة لك، اضغط إذا تبي تشوفها أو تغيّرها.
+</p>
+
 <div id="termsBody" class="terms-body" hidden>
 
 <p class="terms-intro">
-اختياري. اختر اللي يناسبك، والشرط اللي تتركه فاضي نتفق عليه معك قبل توثيق العقد.
+غيّر اللي تبي، والباقي يبقى مثل ما هو. ونراجعها معك قبل توثيق العقد.
 </p>
 
 <button
@@ -5039,13 +5047,14 @@ updateAllUnitTypes
    more    يظهر تحت «شروط أخرى»
    finance يظهر مع المالية
 
+   options: أول خيار هو المختار الجاهز للعميل
    check: شرط يتفعل بعلامة صح
    inputs: خانات تظهر مع الاختيار on
 ========================================================= */
 
 const UNSURE="ما أدري، اتصلوا بي";
 
-const ALLOW=["مسموح","غير مسموح"];
+const ALLOW=["غير مسموح","مسموح"];
 
 const DAILY=["بدون","نعم، بمبلغ يومي"];
 
@@ -5110,7 +5119,7 @@ key:"renewal",
 group:"main",
 title:"التجديد التلقائي",
 help:RENEWAL_HELP,
-options:["مفعّل","غير مفعّل"]
+options:["مفعّل بنفس المدة","غير مفعّل"]
 },
 DAILY_FINE
 ],
@@ -5136,7 +5145,7 @@ key:"opening",
 group:"must",
 title:"مهلة افتتاح المحل",
 help:"إذا ما افتتح المستأجر خلال المهلة وما تجاوب مع إشعار المؤجر، يحق للمؤجر يفسخ العقد.",
-options:["بمدة محددة"],
+options:["تتحدد معكم","بمدة محددة"],
 extra:{
 on:"بمدة محددة",
 inputs:[
@@ -5185,7 +5194,7 @@ key:"removal",
 group:"main",
 title:"التحسينات بعد نهاية العقد",
 help:"وش يصير على الديكور والإضافات لما يطلع المستأجر؟",
-options:["يزيلها ويرجع الوحدة مثل ما استلمها","ما يزيل الثابت إلا بموافقة المؤجر الخطية"]
+options:["بدون","يزيلها ويرجع الوحدة مثل ما استلمها","ما يزيل الثابت إلا بموافقة المؤجر الخطية"]
 },
 {
 key:"licence",
@@ -5219,16 +5228,16 @@ key:"termination",
 group:"main",
 title:"إنهاء العقد قبل وقته",
 help:"الطرف اللي يبي ينهي العقد يدفع 20% من قيمة الإيجار المتبقية، وبموافقة الطرف الثاني.",
-options:["مفعّل","غير مفعّل"]
+options:["غير مفعّل","مفعّل"]
 },
 {
 key:"renewal",
 group:"main",
 title:"التجديد التلقائي",
 help:RENEWAL_HELP,
-options:["بنفس المدة","بمدة جديدة","غير مفعّل"],
+options:["مفعّل بنفس المدة","مفعّل بمدة جديدة","غير مفعّل"],
 extra:{
-on:"بمدة جديدة",
+on:"مفعّل بمدة جديدة",
 inputs:[{label:"المدة الجديدة",unit:"شهر"}]
 }
 },
@@ -5237,7 +5246,7 @@ key:"discounts",
 group:"more",
 title:"التخفيضات التجارية",
 help:"وش يحتاج المستأجر قبل ما يعلن عن تخفيضات؟",
-options:["موافقة المؤجر الكتابية والجهات الرسمية","موافقة الجهات الرسمية فقط"]
+options:["بدون","موافقة المؤجر الكتابية والجهات الرسمية","موافقة الجهات الرسمية فقط"]
 },
 {
 key:"closure",
@@ -5305,7 +5314,19 @@ const answers=
 termAnswers[contractType.value];
 
 return answers[term.key]||
-(answers[term.key]={value:"",extra:[]});
+(answers[term.key]={value:defaultValue(term),extra:[]});
+
+}
+
+function defaultValue(term){
+
+return term.check?"":term.options[0];
+
+}
+
+function isChanged(term){
+
+return termAnswer(term).value!==defaultValue(term);
 
 }
 
@@ -5327,14 +5348,14 @@ const count=
 currentTerms().filter(
 term=>
 term.group!=="finance" &&
-termAnswer(term).value
+isChanged(term)
 ).length;
 
 document
 .getElementById("termsTitle")
 .textContent=
-`الشروط الإضافية للعقد ال${contractType.value} (اختياري)`+
-(count?` - تم اختيار ${count}`:"");
+`الشروط الإضافية للعقد ال${contractType.value}`+
+(count?` - غيّرت ${count}`:"");
 
 }
 
@@ -5467,6 +5488,9 @@ control,
 [{items:[...term.options,UNSURE]}]
 );
 
+/* فيه خيار جاهز، فما نحتاج «اختر» */
+control.remove(0);
+
 control.value=answer.value;
 
 }
@@ -5536,7 +5560,7 @@ term=>{
 
 const answer=termAnswer(term);
 
-if(!answer.value)answer.value=UNSURE;
+if(!isChanged(term))answer.value=UNSURE;
 
 }
 );
@@ -5581,21 +5605,28 @@ return `- ${term.title}: ${termAnswer(term).value}${termExtraText(term)}`;
 function getFinanceTermLines(){
 
 return currentTerms("finance")
-.filter(term=>termAnswer(term).value)
+.filter(isChanged)
 .map(termLine);
 
 }
 
 function getTermLines(){
 
+if(!currentTerms().length)return [];
+
 const chosen=
 currentTerms().filter(
 term=>
 term.group!=="finance" &&
-termAnswer(term).value
+isChanged(term)
 );
 
-const lines=[];
+if(!chosen.length)
+return ["- الشروط الأساسية بدون تغيير"];
+
+const lines=[
+"- الشروط الأساسية، والعميل غيّر التالي:"
+];
 
 const titles=
 filter=>
@@ -5629,11 +5660,6 @@ lines.push(termLine(term))
 addGroup(
 "✅ مسموح للمستأجر",
 titles(term=>value(term)==="مسموح")
-);
-
-addGroup(
-"⛔ غير مسموح للمستأجر",
-titles(term=>term.options===ALLOW && value(term)==="غير مسموح")
 );
 
 addGroup(
