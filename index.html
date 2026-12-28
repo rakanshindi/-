@@ -718,11 +718,29 @@ padding:8px
 .terms-box.active{
 display:block
 }
-.terms-title{
+.terms-toggle{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:8px;
+height:auto;
+min-height:40px;
+padding:6px 10px;
+background:#eef8f2;
 color:#087443;
+border:1px solid #087443;
 font-size:12px;
-font-weight:800;
-text-align:center
+text-align:right
+}
+.terms-toggle::after{
+content:"▼";
+font-size:10px
+}
+.terms-toggle[aria-expanded="true"]::after{
+content:"▲"
+}
+.terms-body{
+margin-top:8px
 }
 .terms-intro{
 margin:2px 0 6px;
@@ -1909,7 +1927,17 @@ id="termsBox"
 class="field span-4 terms-box"
 >
 
-<div id="termsTitle" class="terms-title"></div>
+<button
+type="button"
+id="termsToggle"
+class="terms-toggle"
+aria-expanded="false"
+aria-controls="termsBody"
+>
+<span id="termsTitle"></span>
+</button>
+
+<div id="termsBody" class="terms-body" hidden>
 
 <p class="terms-intro">
 اختياري. اختر اللي يناسبك، والشرط اللي تتركه فاضي نتفق عليه معك قبل توثيق العقد.
@@ -1924,6 +1952,8 @@ class="terms-unsure"
 </button>
 
 <div id="termsList" class="terms-list"></div>
+
+</div>
 
 </div>
 
@@ -4980,7 +5010,7 @@ options:YES_NO
 {
 key:"renewal",
 title:"تجديد العقد",
-help:"التلقائي يتجدد لحاله، إلا إذا أشعر أحد الطرفين الثاني قبل النهاية بـ 60 يوم.",
+help:"التلقائي يتجدد لحاله. المستأجر يقدر يلغيه بدون سبب، والمؤجر لازم له سبب معتمد في إيجار: تأخر السداد، أو مشكلة هيكلية، أو استخدام شخصي له أو لأقاربه. والإشعار قبل النهاية بـ 60 يوم.",
 options:["تلقائي","بعقد جديد"]
 },
 {
@@ -5023,6 +5053,12 @@ key:"sublease",
 title:"التأجير من الباطن والتنازل",
 help:"هل يقدر المستأجر يأجر الوحدة أو يتنازل عنها لغيره؟",
 options:["غير مسموح","تأجير كامل الوحدة","تأجير جزء بموافقة المؤجر","تنازل كامل بموافقة المؤجر"]
+},
+{
+key:"authorities",
+title:"مراجعة الجهات الحكومية",
+help:"هل يراجع المستأجر الجهات الحكومية بخصوص الوحدة؟",
+options:YES_NO
 },
 {
 key:"bills",
@@ -5073,7 +5109,7 @@ options:["مفعّل","غير مفعّل"]
 {
 key:"renewal",
 title:"تجديد العقد",
-help:"التلقائي يتجدد لحاله، إلا إذا أشعر أحد الطرفين الثاني قبل النهاية.",
+help:"التلقائي يتجدد لحاله. المستأجر يقدر يلغيه بدون سبب، والمؤجر لازم له سبب معتمد في إيجار: تأخر السداد، أو مشكلة هيكلية، أو استخدام شخصي له أو لأقاربه. والإشعار قبل النهاية بـ 60 يوم.",
 options:["تلقائي","بعقد جديد"]
 },
 {
@@ -5104,6 +5140,50 @@ propertyType.value.includes("مجمع تجاري")
 
 }
 
+/* عنوان الزر، ومعه عدد الشروط اللي اختارها العميل */
+function updateTermsTitle(){
+
+const answers=
+termAnswers[contractType.value]||{};
+
+const count=
+currentTerms().filter(
+term=>answers[term.key]?.value
+).length;
+
+document
+.getElementById("termsTitle")
+.textContent=
+(
+contractType.value==="سكني"
+?
+"الشروط الإضافية للعقد السكني (اختياري)"
+:
+"الشروط الإضافية للعقد التجاري (اختياري)"
+)+
+(count?` - تم اختيار ${count}`:"");
+
+}
+
+document
+.getElementById("termsToggle")
+.addEventListener(
+"click",
+function(){
+
+const body=
+document.getElementById("termsBody");
+
+body.hidden=!body.hidden;
+
+this.setAttribute(
+"aria-expanded",
+String(!body.hidden)
+);
+
+}
+);
+
 function renderTerms(){
 
 const terms=currentTerms();
@@ -5117,14 +5197,7 @@ termsList.innerHTML="";
 
 if(!terms.length)return;
 
-document
-.getElementById("termsTitle")
-.textContent=
-contractType.value==="سكني"
-?
-"الشروط الإضافية للعقد السكني"
-:
-"الشروط الإضافية للعقد التجاري";
+updateTermsTitle();
 
 const answers=
 termAnswers[contractType.value];
@@ -5184,6 +5257,7 @@ select.addEventListener(
 function(){
 saved.value=select.value;
 showExtra();
+updateTermsTitle();
 }
 );
 
