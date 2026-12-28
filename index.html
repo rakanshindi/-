@@ -661,6 +661,30 @@ margin-bottom:4px
 .dynamic-section .field{grid-column:span 2}
 }
 
+
+/* رسالة الخطأ ثابتة أسفل الشاشة حتى يشوفها العميل دائما */
+.error{
+position:fixed;
+left:10px;
+right:10px;
+bottom:12px;
+max-width:600px;
+margin:0 auto;
+padding:12px;
+font-size:13px;
+z-index:10000;
+pointer-events:none;
+box-shadow:0 6px 24px rgba(0,0,0,.25)
+}
+
+.warning{
+background:#fffbeb;
+color:#92400e;
+border-color:#f59e0b;
+font-size:11px;
+white-space:pre-line
+}
+
 </style>
 </head>
 
@@ -1812,6 +1836,8 @@ placeholder="اكتب هنا أي شروط أو ملاحظات إضافية تر
 
 </div>
 
+<div id="softWarning" class="warning"></div>
+
 <div class="button-row">
 
 <button
@@ -2023,6 +2049,17 @@ v=v.replace(/\D/g,"");
 if(el.dataset.num==="dec"){
 
 v=v.replace(/٫/g,".").replace(/[^\d.]/g,"");
+
+/* 25.000 تعني خمسة وعشرين ألف */
+
+if(
+el.name==="annualRent" &&
+/^\d+(\.\d{3})+$/.test(v)
+){
+
+v=v.replace(/\./g,"");
+
+}
 
 const dot=v.indexOf(".");
 
@@ -2591,6 +2628,17 @@ state.mode==="hijri"
 
 getDateDisplay(target);
 
+if(
+target==="startDate" &&
+paymentDates.length
+){
+
+renderPaymentRows(
+paymentDatesLocked()
+);
+
+}
+
 }
 );
 
@@ -2732,6 +2780,9 @@ diff
 }
 
 function renderCalendar(){
+
+errorBox.style.display="none";
+
 
 const title=
 document.getElementById(
@@ -3158,6 +3209,9 @@ return /Dob$/.test(name||"") || name==="deedDate";
 
 function selectCalendarDate(date){
 
+errorBox.style.display="none";
+
+
 if(activePaymentIndex!==null){
 
 const index=
@@ -3240,6 +3294,9 @@ return;
 }
 
 paymentDates[index]=
+selectedDate;
+
+customDates[index]=
 selectedDate;
 
 activePaymentIndex=null;
@@ -3999,6 +4056,18 @@ return false;
 }
 
 if(
+field.dataset.numberType==="identity" &&
+!/^[12]/.test(value)
+){
+
+return failField(
+field,
+"⚠️ رقم الهوية يجب أن يبدأ بـ 1 للمواطن أو 2 للمقيم"
+);
+
+}
+
+if(
 field.dataset.numberType==="phone" &&
 !value.startsWith("05")
 ){
@@ -4030,6 +4099,8 @@ return true;
    رسالة الخطأ
 ========================================================= */
 
+let errorTimer=null;
+
 function showError(message){
 
 errorBox.textContent=
@@ -4038,10 +4109,22 @@ message;
 errorBox.style.display=
 "block";
 
-errorBox.scrollIntoView({
-behavior:"smooth",
-block:"center"
-});
+
+
+
+/* تختفي لحالها بعد 8 ثواني */
+
+clearTimeout(errorTimer);
+
+errorTimer=
+setTimeout(
+function(){
+
+errorBox.style.display="none";
+
+},
+8000
+);
 
 }
 
@@ -4288,7 +4371,27 @@ tenantCategory.value==="شركة أو مؤسسة بالسجل التجاري" &&
 !validateCR("tenantCr","رقم السجل التجاري للمستأجر")
 )return false;
 
-return validatePhoneAndIdentitySection(step3);
+if(!validatePhoneAndIdentitySection(step3))return false;
+
+const tenantId=
+form.querySelector('[name="tenantId"]');
+
+if(
+!isSubcontract() &&
+lessorCategory.value==="فرد بالهوية" &&
+tenantCategory.value==="فرد بالهوية" &&
+tenantId.value===
+form.querySelector('[name="lessorId"]').value
+){
+
+return failField(
+tenantId,
+"⚠️ رقم هوية المستأجر نفس رقم هوية المؤجر"
+);
+
+}
+
+return true;
 
 }
 
@@ -5057,7 +5160,27 @@ generateDurations();
    قاعدة 90 يوم
 ========================================================= */
 
+function contractEnded(){
+
+const start=
+parseDate(startDate.value);
+
+return Boolean(
+start &&
+duration.value &&
+addMonths(start,Number(duration.value))<=todayDate()
+);
+
+}
+
+const endedMessage=
+"⚠️ هذا العقد منتهي. تاريخ البداية مع المدة ينتهي قبل تاريخ اليوم، يرجى تعديل التاريخ أو المدة.";
+
 function validate90DayRule(){
+
+if(contractEnded())
+return failField(duration,endedMessage);
+
 
 if(
 !duration.value ||
@@ -5124,6 +5247,19 @@ if(
 !startDate.value
 )
 return;
+
+if(contractEnded()){
+
+durationInfo.textContent=
+endedMessage;
+
+durationInfo.classList.add(
+"active"
+);
+
+return;
+
+}
 
 const months=
 Number(duration.value);
@@ -5226,6 +5362,19 @@ Number(duration.value)/12*100
 
 }
 
+let customDates={};
+let customDatesKey="";
+
+function paymentPlanKey(){
+
+return [
+startDate.value,
+duration.value,
+paymentMethod.value
+].join("|");
+
+}
+
 function updatePaymentTable(){
 
 paymentTableBody.innerHTML="";
@@ -5277,6 +5426,17 @@ paymentLock.classList.add(
 
 }
 
+/* المواعيد المعدلة تبقى ما دام التاريخ والمدة والطريقة نفسها */
+
+if(customDatesKey!==paymentPlanKey()){
+
+customDates={};
+
+customDatesKey=
+paymentPlanKey();
+
+}
+
 const totalRent=
 getTotalRent();
 
@@ -5289,6 +5449,7 @@ i++
 ){
 
 paymentDates.push(
+customDates[i] ||
 addMonths(
 start,
 i*settings.months
@@ -6564,8 +6725,36 @@ text,
 maxWidth
 ){
 
-const words=
-String(text||"").split(" ");
+/* تقسيم الروابط الطويلة حتى ما تطلع برا الصورة */
+
+const words=[];
+
+String(text||"").split(" ").forEach(
+word=>{
+
+let part="";
+
+for(const ch of word){
+
+if(
+part &&
+tempCtx.measureText(part+ch).width>maxWidth
+){
+
+words.push(part);
+
+part="";
+
+}
+
+part+=ch;
+
+}
+
+words.push(part);
+
+}
+);
 
 const result=[];
 
@@ -6737,11 +6926,25 @@ canvas.getContext(
 "2d"
 );
 
+/* الآيفون ما يدعم الصور الكبيرة جدا، فنصغرها */
+
+const scale=
+Math.min(
+1,
+Math.sqrt(12000000/(width*height)),
+15000/height
+);
+
 canvas.width=
-width;
+Math.round(width*scale);
 
 canvas.height=
-height;
+Math.round(height*scale);
+
+ctx.scale(
+scale,
+scale
+);
 
 /* =========================================================
    الخلفية
@@ -7109,6 +7312,99 @@ errorBox.style.display=
 }
 
 }
+);
+
+/* =========================================================
+   تنبيهات ما تمنع الإرسال
+========================================================= */
+
+const softWarning=
+document.getElementById("softWarning");
+
+function updateSoftWarning(){
+
+if(!step5.classList.contains("active"))return;
+
+const notes=[];
+
+const adultLimit=
+addMonths(todayDate(),-18*12);
+
+const underAge=
+Array.from(
+form.querySelectorAll('input[name$="Dob"]')
+).some(input=>{
+
+const box=
+form.querySelector(
+'[data-date-target="'+input.name+'"]'
+);
+
+return input.value &&
+box.offsetParent!==null &&
+parseDate(input.value)>adultLimit;
+
+});
+
+if(underAge){
+
+notes.push(
+"⚠️ يوجد تاريخ ميلاد لشخص عمره أقل من 18 سنة، تأكد من التاريخ."
+);
+
+}
+
+if(!isSubcontract()){
+
+const total=
+Number(floors.value);
+
+const high=
+total>0 &&
+Array.from(
+unitsContainer.querySelectorAll(".unit-floor")
+).some(input=>
+Number(input.value)>total
+);
+
+if(high){
+
+notes.push(
+"⚠️ رقم طابق إحدى الوحدات أعلى من عدد أدوار العقار، تأكد من الرقم."
+);
+
+}
+
+}
+
+if(
+encodeURIComponent(getMessage()).length>8000
+){
+
+notes.push(
+"📷 طلبك كبير وممكن ما توصل الرسالة كاملة. احفظ الطلب في صورة وأرسلها لنا مع الرسالة."
+);
+
+}
+
+softWarning.textContent=
+notes.join("\n");
+
+softWarning.style.display=
+notes.length
+?
+"block"
+:
+"none";
+
+}
+
+["input","change","click"].forEach(
+type=>
+document.addEventListener(
+type,
+updateSoftWarning
+)
 );
 
 </script>
