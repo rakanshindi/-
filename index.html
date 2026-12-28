@@ -685,6 +685,97 @@ font-size:11px;
 white-space:pre-line
 }
 
+
+/* ===== الشروط الإضافية وحدود المساحة ===== */
+.more-types{
+width:auto;
+height:auto;
+margin-top:3px;
+padding:3px 0;
+background:none;
+color:#0b57d0;
+font-size:10px;
+font-weight:700;
+text-decoration:underline
+}
+.area-hint{
+margin-top:2px;
+color:#64748b;
+font-size:9.5px;
+line-height:1.5
+}
+.area-hint.bad{
+color:#b91c1c;
+font-weight:800
+}
+.terms-box{
+display:none;
+border:1px solid #dce8e1;
+border-radius:8px;
+background:#f8fbf9;
+padding:8px
+}
+.terms-box.active{
+display:block
+}
+.terms-title{
+color:#087443;
+font-size:12px;
+font-weight:800;
+text-align:center
+}
+.terms-intro{
+margin:2px 0 6px;
+color:#475569;
+font-size:10.5px;
+line-height:1.6;
+text-align:center
+}
+.terms-unsure{
+background:#fff;
+color:#087443;
+border:1px solid #087443
+}
+.terms-list{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:8px;
+margin-top:8px
+}
+.term{
+background:#fff;
+border:1px solid #e2ece7;
+border-radius:8px;
+padding:7px
+}
+.term label{
+font-size:11.5px
+}
+.term-help{
+margin:0 0 4px;
+color:#64748b;
+font-size:10.5px;
+line-height:1.6
+}
+.term-extra{
+display:none;
+margin-top:5px
+}
+.term-extra.active{
+display:block
+}
+.terms-foot{
+margin:4px 0 0;
+color:#64748b;
+font-size:10px;
+line-height:1.6
+}
+@media(max-width:768px){
+.terms-list{
+grid-template-columns:1fr
+}
+}
+
 </style>
 </head>
 
@@ -1482,19 +1573,17 @@ placeholder="أدخل العنوان الوطني أو الصق رابط قوق�
 
 <select
 required
-name="propertyType">
-
+name="propertyType"
+id="propertyType">
 <option value="">اختر</option>
-
-<option>عمارة</option>
-<option>فيلا</option>
-<option>مجمع تجاري (بلازا)</option>
-<option>مجمع تجاري (مول)</option>
-<option>أرض</option>
-<option>برج</option>
-<option>استراحة</option>
-
 </select>
+
+<input
+name="propertyTypeOther"
+id="propertyTypeOther"
+placeholder="اكتب نوع العقار"
+style="display:none;margin-top:4px"
+>
 
 </div>
 
@@ -1506,15 +1595,9 @@ name="propertyType">
 
 <select
 required
-name="usage">
-
+name="usage"
+id="usage">
 <option value="">اختر</option>
-
-<option>سكني عائلات</option>
-<option>سكني - تجاري</option>
-<option>تجاري</option>
-<option>سكني أفراد</option>
-
 </select>
 
 </div>
@@ -1821,16 +1904,43 @@ class="payment-total"
 
 </div>
 
+<div
+id="termsBox"
+class="field span-4 terms-box"
+>
+
+<div id="termsTitle" class="terms-title"></div>
+
+<p class="terms-intro">
+اختياري. اختر اللي يناسبك، والشرط اللي تتركه فاضي نتفق عليه معك قبل توثيق العقد.
+</p>
+
+<button
+type="button"
+id="termsUnsure"
+class="terms-unsure"
+>
+ما أدري، اتصلوا بي وحددوها معي
+</button>
+
+<div id="termsList" class="terms-list"></div>
+
+</div>
+
 <div class="field span-4">
 
 <label>
-ملاحظات / شروط إضافية (اختياري)
+شرط خاص أو ملاحظات (اختياري)
 </label>
 
 <textarea
 name="notes"
-placeholder="اكتب هنا أي شروط أو ملاحظات إضافية ترغب بإضافتها للعقد..."
+placeholder="اكتب هنا أي شرط خاص أو ملاحظة تبي تضيفها للعقد..."
 ></textarea>
+
+<p class="terms-foot">
+الشرط اللي يعارض عقد إيجار الموحد يعتبر ملغي.
+</p>
 
 </div>
 
@@ -4401,6 +4511,12 @@ if(isSubcontract())return true;
 
 if(!validateSection(step4))return false;
 
+if(
+propertyType.value==="أخرى" &&
+!propertyTypeOther.value.trim()
+)
+return failField(propertyTypeOther,"⚠️ يرجى كتابة نوع العقار");
+
 if(!(Number(floors.value)>0))
 return failField(floors,"⚠️ عدد الأدوار يجب أن يكون 1 أو أكثر");
 
@@ -4502,6 +4618,686 @@ block:"start"
 );
 
 /* =========================================================
+   أنواع العقار والوحدات وحدود المساحة حسب منصة إيجار
+   (مأخوذة من إعدادات المنصة بتاريخ 28 ديسمبر 2026)
+========================================================= */
+
+const propertyType=document.getElementById("propertyType");
+const propertyTypeOther=document.getElementById("propertyTypeOther");
+const usage=document.getElementById("usage");
+
+const PROPERTY_TYPES={
+"سكني":["عمارة","فيلا","برج","استراحة","أخرى"],
+"تجاري":["عمارة","مجمع تجاري (بلازا)","مجمع تجاري (مول)","أرض","برج","فيلا","استراحة","مصنع","مزرعة","أخرى"],
+"زراعي":["مزرعة"]
+};
+
+const USAGES={
+"سكني":["سكني عائلات","سكني أفراد","سكني - تجاري","سكن جماعي"],
+"تجاري":["تجاري","سكني - تجاري","سكن جماعي"],
+"زراعي":["زراعي"]
+};
+
+/* المصنع والمزرعة لهم استخدام واحد ووحدة وحدة */
+const SINGLE_USE={
+"مصنع":"صناعي",
+"مزرعة":"زراعي"
+};
+
+const UNIT_TYPES={
+"سكني":{
+common:["شقة","دور","فيلا","استوديو","دوبلكس","شقة ملحق","عمارة","استراحة"],
+more:["شقة دورين","شقة وملحق علوي","دور وملحق علوي","فيلا سطح","غرفة سائق","برج","بيت شعبي","غرفة مشتركة","غرفة بمساحة مشتركة","غرفة فندقية","مجمع سكني","مجمع تعليمي","بلازا","مول","مغسلة سيارات"]
+},
+"تجاري":{
+common:["محل","مكتب","معرض","مستودع","ورشة","أرض","أرض مسوّرة","كشك"],
+more:["صراف","محطة","محطة كهرباء","برج اتصالات","سينما","فندق","غرفة فندقية","مواقف سيارات","مغسلة سيارات","بلازا","مول","عمارة","برج","دور","شقة","شقة دورين","فيلا","استراحة","بيت شعبي","غرفة مشتركة","غرفة بمساحة مشتركة","مجمع تعليمي","مجمع سكني"]
+}
+};
+
+/* وحدات ما تظهر إلا مع استخدامات معينة */
+const UNIT_USAGE_ONLY={
+"غرفة مشتركة":["سكن جماعي"],
+"مول":["تجاري","سكني - تجاري","سكن جماعي"],
+"مغسلة سيارات":["تجاري","سكني - تجاري"],
+"مجمع سكني":["سكني عائلات","سكني أفراد","سكني - تجاري","سكن جماعي"]
+};
+
+/* [الأدنى , الأعلى] بالمتر المربع */
+const AREA_LIMITS={
+"شقة":[20,700],
+"استوديو":[20,150],
+"دور":[100,1000],
+"شقة وملحق علوي":[90,1000],
+"دور وملحق علوي":[60,1000],
+"دوبلكس":[70,2000],
+"فيلا":[80,10000],
+"محل":[9,1500],
+"مكتب":[3,10000],
+"معرض":[60,10000]
+};
+
+function fillOptions(select,groups){
+
+const old=select.value;
+
+select.innerHTML="";
+
+select.add(
+new Option("اختر","")
+);
+
+groups.forEach(
+group=>{
+
+const parent=
+group.label
+?
+document.createElement("optgroup")
+:
+select;
+
+if(group.label){
+parent.label=group.label;
+select.appendChild(parent);
+}
+
+group.items.forEach(
+item=>
+parent.appendChild(
+new Option(item,item)
+)
+);
+
+}
+);
+
+const all=
+groups.flatMap(group=>group.items);
+
+/* يبقى اختيار العميل إذا كان مسموح */
+select.value=
+all.includes(old)
+?
+old
+:
+all.length===1?all[0]:"";
+
+}
+
+function updatePropertyOptions(){
+
+const type=contractType.value;
+
+if(!PROPERTY_TYPES[type])return;
+
+fillOptions(
+propertyType,
+[{items:PROPERTY_TYPES[type]}]
+);
+
+updateUsageOptions();
+
+}
+
+function updateUsageOptions(){
+
+const single=
+SINGLE_USE[propertyType.value];
+
+fillOptions(
+usage,
+[{items:single?[single]:USAGES[contractType.value]||[]}]
+);
+
+propertyTypeOther.style.display=
+propertyType.value==="أخرى"
+?
+"block"
+:
+"none";
+
+updateAllUnitTypes();
+
+}
+
+function updateAllUnitTypes(){
+
+unitsContainer
+.querySelectorAll(".unit-card")
+.forEach(fillUnitTypes);
+
+renderTerms();
+
+}
+
+function fillUnitTypes(card){
+
+const select=
+card.querySelector(".unit-type");
+
+const moreButton=
+card.querySelector(".more-types");
+
+const lists=
+UNIT_TYPES[contractType.value];
+
+const single=
+SINGLE_USE[propertyType.value];
+
+if(single || !lists){
+
+fillOptions(
+select,
+[{items:single?[propertyType.value]:[]}]
+);
+
+moreButton.style.display="none";
+
+}else{
+
+const allowed=
+item=>
+!UNIT_USAGE_ONLY[item] ||
+UNIT_USAGE_ONLY[item].includes(usage.value);
+
+const more=
+lists.more.filter(allowed);
+
+const expanded=
+card.dataset.moreTypes==="1" ||
+more.includes(select.value);
+
+fillOptions(
+select,
+expanded
+?
+[
+{label:"الأكثر طلبًا",items:lists.common},
+{label:"أنواع أخرى",items:more}
+]
+:
+[{items:lists.common}]
+);
+
+moreButton.style.display=
+expanded?"none":"block";
+
+}
+
+updateAreaHint(card);
+
+}
+
+function areaProblem(type,area){
+
+const limits=
+AREA_LIMITS[type]||[1,Infinity];
+
+const value=Number(area);
+
+return String(area).trim()!=="" &&
+!(value>=limits[0] && value<=limits[1]);
+
+}
+
+function updateAreaHint(card){
+
+const type=
+card.querySelector(".unit-type").value;
+
+const area=
+card.querySelector(".unit-area").value;
+
+const hint=
+card.querySelector(".area-hint");
+
+const limits=AREA_LIMITS[type];
+
+const bad=
+Boolean(type) &&
+areaProblem(type,area);
+
+const range=
+limits
+?
+`من ${limits[0]} إلى ${messageMoney(limits[1])} م²`
+:
+"1 م² أو أكثر";
+
+hint.classList.toggle("bad",bad);
+
+hint.textContent=
+bad
+?
+`⚠️ مساحة ${type} في منصة إيجار ${range}. تأكد من الرقم.`
+:
+limits
+?
+`المسموح: ${range}`
+:
+"";
+
+}
+
+unitsContainer.addEventListener(
+"click",
+function(e){
+
+const button=
+e.target.closest(".more-types");
+
+if(!button)return;
+
+const card=
+button.closest(".unit-card");
+
+card.dataset.moreTypes="1";
+
+fillUnitTypes(card);
+
+const select=
+card.querySelector(".unit-type");
+
+select.focus();
+
+try{
+select.showPicker();
+}catch(error){
+/* الجهاز ما يدعم فتح القائمة تلقائيا */
+}
+
+}
+);
+
+["input","change"].forEach(
+type=>
+unitsContainer.addEventListener(
+type,
+function(e){
+
+if(e.target.matches(".unit-type,.unit-area")){
+updateAreaHint(
+e.target.closest(".unit-card")
+);
+}
+
+}
+)
+);
+
+contractType.addEventListener(
+"change",
+updatePropertyOptions
+);
+
+propertyType.addEventListener(
+"change",
+updateUsageOptions
+);
+
+usage.addEventListener(
+"change",
+updateAllUnitTypes
+);
+
+
+/* =========================================================
+   الشروط الإضافية
+========================================================= */
+
+const UNSURE="ما أدري، اتصلوا بي";
+
+const YES_NO=["مسموح","غير مسموح"];
+
+const TERMS={
+
+"سكني":[
+{
+key:"sublease",
+title:"التأجير من الباطن",
+help:"هل يقدر المستأجر يأجر الوحدة لشخص ثاني؟",
+options:["غير مسموح","مسموح"]
+},
+{
+key:"authorities",
+title:"مراجعة الجهات الحكومية",
+help:"هل يراجع المستأجر الجهات الحكومية بخصوص الوحدة؟",
+options:YES_NO
+},
+{
+key:"improvements",
+title:"تحسينات بسيطة",
+help:"تحسينات أو تمديدات ما تغيّر أساس العقار.",
+options:YES_NO
+},
+{
+key:"modification",
+title:"تعديل الوحدة",
+help:"زيادة أو إزالة أو تغيير في الوحدة نفسها.",
+options:YES_NO
+},
+{
+key:"renewal",
+title:"تجديد العقد",
+help:"التلقائي يتجدد لحاله، إلا إذا أشعر أحد الطرفين الثاني قبل النهاية بـ 60 يوم.",
+options:["تلقائي","بعقد جديد"]
+},
+{
+key:"dispute",
+title:"حل الخلاف",
+help:"الجهة اللي تفصل بين الطرفين إذا صار خلاف.",
+options:["مركز التحكيم العقاري","المحكمة المختصة"]
+},
+{
+key:"termination",
+title:"الإنهاء المبكر",
+help:"يحق لأي طرف ينهي العقد بعد 365 يوم من بدايته، بإشعار 60 يوم.",
+options:["مفعّل","غير مفعّل"]
+},
+{
+key:"handoverPenalty",
+title:"غرامة تأخير تسليم الوحدة",
+help:"مبلغ يومي على المستأجر إذا تأخر في تسليم الوحدة بعد نهاية العقد.",
+options:["بدون غرامة","بغرامة يومية"],
+extra:{on:"بغرامة يومية",money:true}
+}
+],
+
+"تجاري":[
+{
+key:"conditional",
+title:"عقد مشروط",
+help:"ما يبدأ العقد إلا بعد تحقق شرط معين. يحتاج تاريخ بداية قادم.",
+options:["لا","نعم، بشهادة إتمام البناء","نعم، بموافقة الدفاع المدني","نعم، بتوصيل الخدمات","نعم، بشرط آخر"],
+extra:{on:"نعم، بشرط آخر",placeholder:"اكتب الشرط"}
+},
+{
+key:"activity",
+title:"تغيير النشاط التجاري",
+help:"هل يقدر المستأجر يغيّر نشاطه بعد التوقيع؟",
+options:["بموافقة المؤجر وبعقد جديد","غير مسموح"]
+},
+{
+key:"sublease",
+title:"التأجير من الباطن والتنازل",
+help:"هل يقدر المستأجر يأجر الوحدة أو يتنازل عنها لغيره؟",
+options:["غير مسموح","تأجير كامل الوحدة","تأجير جزء بموافقة المؤجر","تنازل كامل بموافقة المؤجر"]
+},
+{
+key:"bills",
+title:"فواتير الخدمات",
+help:"الكهرباء والماء والغاز، يدفعها المستأجر.",
+options:["حسب الفاتورة الفعلية","مبلغ ثابت"],
+extra:{on:"مبلغ ثابت",money:true}
+},
+{
+key:"municipal",
+title:"رسوم البلدية والتراخيص",
+help:"مين يدفعها؟",
+options:["على المستأجر","على المؤجر"]
+},
+{
+key:"decor",
+title:"الديكور عند الخروج",
+help:"حالة الوحدة لما يسلمها المستأجر في نهاية العقد.",
+options:["ترجع الوحدة مثل ما استلمها","ما ينشال الديكور الثابت إلا بموافقة المؤجر"]
+},
+{
+key:"lessorPenalty",
+title:"غرامة تأخير المؤجر",
+help:"مبلغ يومي إذا تأخر المؤجر في تسليم الوحدة.",
+options:["بدون غرامة","بغرامة يومية"],
+extra:{on:"بغرامة يومية",money:true}
+},
+{
+key:"openingPenalty",
+title:"غرامة تأخير الافتتاح",
+help:"مبلغ يومي إذا تأخر المستأجر في افتتاح المحل.",
+options:["بدون غرامة","بغرامة يومية"],
+extra:{on:"بغرامة يومية",money:true}
+},
+{
+key:"licence",
+title:"إلغاء الرخصة عند نهاية العقد",
+help:"المستأجر يلغي رخصة المحل. هل عليه غرامة إذا تأخر؟",
+options:["بدون غرامة","بغرامة يومية"],
+extra:{on:"بغرامة يومية",money:true}
+},
+{
+key:"termination",
+title:"الإنهاء المبكر",
+help:"إنهاء العقد قبل وقته بالتراضي، ويدفع الطرف اللي ينهيه 20% من الإيجار.",
+options:["مفعّل","غير مفعّل"]
+},
+{
+key:"renewal",
+title:"تجديد العقد",
+help:"التلقائي يتجدد لحاله، إلا إذا أشعر أحد الطرفين الثاني قبل النهاية.",
+options:["تلقائي","بعقد جديد"]
+},
+{
+key:"ads",
+title:"إعلانات المحل داخل المجمع",
+help:"وش يحتاج المستأجر قبل ما يعلن أو يسوي عروض؟",
+options:["موافقة المؤجر والتراخيص","التراخيص الرسمية فقط"],
+mallOnly:true
+}
+]
+
+};
+
+const termsBox=document.getElementById("termsBox");
+const termsList=document.getElementById("termsList");
+
+/* نحفظ اختيارات كل نوع لحاله */
+const termAnswers={"سكني":{},"تجاري":{}};
+
+function currentTerms(){
+
+return (TERMS[contractType.value]||[])
+.filter(
+term=>
+!term.mallOnly ||
+propertyType.value.includes("مجمع تجاري")
+);
+
+}
+
+function renderTerms(){
+
+const terms=currentTerms();
+
+termsBox.classList.toggle(
+"active",
+terms.length>0
+);
+
+termsList.innerHTML="";
+
+if(!terms.length)return;
+
+document
+.getElementById("termsTitle")
+.textContent=
+contractType.value==="سكني"
+?
+"الشروط الإضافية للعقد السكني"
+:
+"الشروط الإضافية للعقد التجاري";
+
+const answers=
+termAnswers[contractType.value];
+
+terms.forEach(
+term=>{
+
+const saved=
+answers[term.key]||
+(answers[term.key]={value:"",extra:""});
+
+const box=
+document.createElement("div");
+
+box.className="term";
+
+const extra=
+term.extra
+?
+`<input
+class="term-extra"
+aria-label="${term.extra.money?"المبلغ بالريال":term.extra.placeholder}"
+placeholder="${term.extra.money?"المبلغ بالريال":term.extra.placeholder}"
+${term.extra.money?'inputmode="decimal" data-num="dec"':""}
+>`
+:
+"";
+
+box.innerHTML=`
+<label for="term_${term.key}">${term.title}</label>
+<p class="term-help">${term.help}</p>
+<select id="term_${term.key}"></select>
+${extra}
+`;
+
+const select=
+box.querySelector("select");
+
+const input=
+box.querySelector("input");
+
+fillOptions(
+select,
+[{items:[...term.options,UNSURE]}]
+);
+
+select.value=saved.value;
+
+const showExtra=()=>
+input?.classList.toggle(
+"active",
+select.value===term.extra.on
+);
+
+select.addEventListener(
+"change",
+function(){
+saved.value=select.value;
+showExtra();
+}
+);
+
+if(input){
+
+input.value=saved.extra;
+
+input.addEventListener(
+"input",
+function(){
+saved.extra=input.value.trim();
+}
+);
+
+}
+
+showExtra();
+
+termsList.appendChild(box);
+
+}
+);
+
+}
+
+document
+.getElementById("termsUnsure")
+.addEventListener(
+"click",
+function(){
+
+/* ما نغيّر الشروط اللي اختارها العميل */
+currentTerms().forEach(
+term=>{
+
+const answer=
+termAnswers[contractType.value][term.key];
+
+if(!answer.value)answer.value=UNSURE;
+
+}
+);
+
+renderTerms();
+
+}
+);
+
+function getTermLines(){
+
+const answers=
+termAnswers[contractType.value]||{};
+
+const chosen=
+currentTerms().filter(
+term=>answers[term.key]?.value
+);
+
+const unsure=
+chosen.filter(
+term=>answers[term.key].value===UNSURE
+);
+
+const lines=
+chosen
+.filter(term=>!unsure.includes(term))
+.map(
+term=>{
+
+const answer=answers[term.key];
+
+let extra="";
+
+if(term.extra?.on===answer.value){
+
+extra=
+!answer.extra
+?
+" (يتحدد معكم)"
+:
+term.extra.money
+?
+` (${messageMoney(Number(answer.extra))} ريال)`
+:
+` (${answer.extra})`;
+
+}
+
+return `- ${term.title}: ${answer.value}${extra}`;
+
+}
+);
+
+if(unsure.length){
+
+lines.push(
+"- 📞 يبي توضيح: "+
+(
+unsure.length===currentTerms().length
+?
+"كل الشروط"
+:
+unsure.map(term=>term.title).join("، ")
+)
+);
+
+}
+
+return lines;
+
+}
+
+
+/* =========================================================
    الوحدات
 ========================================================= */
 
@@ -4584,31 +5380,14 @@ required
 >
 
 <option value="">اختر</option>
-
-<option>شقة</option>
-<option>فيلا</option>
-<option>محل</option>
-<option>كشك</option>
-<option>ورشة</option>
-<option>أرض</option>
-<option>محطة</option>
-<option>مكتب</option>
-<option>مستودع</option>
-<option>معرض</option>
-<option>صراف</option>
-<option>فندق</option>
-<option>بلازا</option>
-<option>مول</option>
-<option>دور</option>
-<option>عمارة</option>
-<option>برج</option>
-<option>استوديو</option>
-<option>ملحق</option>
-<option>غرفة سائق</option>
-<option>استراحة</option>
-<option>شقة دورين</option>
-
 </select>
+
+<button
+type="button"
+class="more-types"
+>
+عرض المزيد من الأنواع
+</button>
 
 </div>
 
@@ -4641,6 +5420,8 @@ data-unit-field="area"
 inputmode="decimal"
 data-num="dec"
 >
+
+<div class="area-hint" aria-live="polite"></div>
 
 </div>
 
@@ -4873,6 +5654,8 @@ deleteUnit(card);
 
 }
 );
+
+fillUnitTypes(card);
 
 unitsContainer.appendChild(
 card
@@ -6336,6 +7119,10 @@ d.get("propertyAddress")
 addLine(
 propertyLines,
 "نوع العقار",
+d.get("propertyType")==="أخرى" && d.get("propertyTypeOther").trim()
+?
+"أخرى ("+d.get("propertyTypeOther").trim()+")"
+:
 d.get("propertyType")
 );
 
@@ -6424,6 +7211,10 @@ addLine(
 unitLines,
 "المساحة",
 unit.area
+?
+unit.area+" م²"+(areaProblem(unit.type,unit.area)?" ⚠️ خارج حدود إيجار":"")
+:
+""
 );
 
 addLine(
@@ -6603,6 +7394,23 @@ paymentSummary
 
 }
 
+const termLines=
+getTermLines();
+
+if(termLines.length){
+
+msgLines.push("");
+
+msgLines.push(
+"📌 *الشروط الإضافية:*"
+);
+
+msgLines.push(
+...termLines
+);
+
+}
+
 const notes=
 cleanValue(
 d.get("notes")
@@ -6613,7 +7421,7 @@ if(notes){
 msgLines.push("");
 
 msgLines.push(
-"📝 *ملاحظات / شروط إضافية:*"
+"📝 *شرط خاص / ملاحظات:*"
 );
 
 msgLines.push(
@@ -6859,7 +7667,11 @@ clean.includes(
 "📊 *جدول الدفعات:*"
 ) ||
 clean.includes(
-"📝 *ملاحظات / شروط إضافية:*"
+"📌 *الشروط الإضافية:*"
+) ||
+
+clean.includes(
+"📝 *شرط خاص / ملاحظات:*"
 );
 
 const plain=
