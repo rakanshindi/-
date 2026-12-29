@@ -827,6 +827,86 @@ grid-template-columns:1fr
 }
 }
 
+
+/* ===== مطابقة إيجار: الدفعات والملاحظات ===== */
+.field-hint{
+margin-top:2px;
+color:#64748b;
+font-size:9.5px;
+line-height:1.5
+}
+.rules-note{
+display:none;
+padding:7px 9px;
+border:1px solid #dce8e1;
+border-radius:8px;
+background:#f8fbf9;
+color:#334155;
+font-size:10.5px;
+line-height:1.8;
+white-space:pre-line
+}
+.rules-note.active{
+display:block
+}
+.unit-rents-grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:6px
+}
+.payment-note{
+display:none;
+padding:6px;
+color:#334155;
+font-size:10px;
+line-height:1.7;
+text-align:center;
+white-space:pre-line
+}
+.payment-note.active{
+display:block
+}
+.payment-note.bad{
+color:#b91c1c;
+font-weight:800
+}
+.payment-amount-cell{
+display:flex;
+gap:4px;
+align-items:center
+}
+.payment-amount-cell input{
+flex:1;
+min-width:0;
+text-align:center
+}
+.payment-amount-cell button{
+width:28px;
+height:28px;
+padding:0;
+background:#fff1f2;
+color:#b91c1c;
+border:1px solid #fecaca
+}
+.payment-add{
+display:none;
+width:calc(100% - 12px);
+margin:6px;
+height:30px;
+background:#fff;
+color:#087443;
+border:1px dashed #087443;
+font-size:11px;
+font-weight:800
+}
+.payment-add.active{
+display:block
+}
+#annualRent[readonly]{
+background:#f1f5f9;
+color:#334155
+}
+
 </style>
 </head>
 
@@ -974,6 +1054,24 @@ maxlength="10"
 placeholder="10 أرقام"
 data-number-type="identity"
 >
+
+</div>
+
+<div
+id="lessorIqamaWrap"
+class="field span-4"
+style="display:none"
+>
+
+<label>
+نوع الإقامة <span class="req">*</span>
+</label>
+
+<select name="lessorIqama" id="lessorIqama">
+<option value="">اختر</option>
+<option>إقامة مميزة</option>
+<option>إقامة عادية</option>
+</select>
 
 </div>
 
@@ -1223,6 +1321,24 @@ placeholder="أدخل رقم الوكالة"
 
 <div class="grid">
 
+<div class="field span-4">
+
+<label>
+نوع وثيقة الملكية <span class="req">*</span>
+</label>
+
+<select name="deedType" id="deedType" required>
+<option value="">اختر</option>
+<option>صك إلكتروني</option>
+<option>صك ورقي</option>
+<option>صك السجل العقاري</option>
+<option>حجة استحكام</option>
+<option>أخرى</option>
+<option>ما أعرف</option>
+</select>
+
+</div>
+
 <div class="field span-2">
 
 <label>
@@ -1337,6 +1453,23 @@ maxlength="10"
 placeholder="10 أرقام"
 data-number-type="identity"
 >
+
+</div>
+
+<div
+id="tenantIqamaWrap"
+class="field span-4"
+style="display:none"
+>
+
+<label>
+نوع الإقامة <span class="req">*</span>
+</label>
+
+<select name="tenantIqama" id="tenantIqama">
+<option>إقامة عادية</option>
+<option>إقامة مميزة</option>
+</select>
 
 </div>
 
@@ -1829,6 +1962,20 @@ id="duration"
 
 </div>
 
+<div id="unitRentsBox" class="field span-4" style="display:none">
+
+<label>
+الإيجار السنوي لكل وحدة (ريال) <span class="req">*</span>
+</label>
+
+<div id="unitRents" class="unit-rents-grid"></div>
+
+<div class="field-hint">
+إيجار يطلب قيمة كل وحدة لحالها، والإجمالي ينحسب تلقائيًا.
+</div>
+
+</div>
+
 <div class="field span-2">
 
 <label>
@@ -1879,7 +2026,79 @@ id="paymentMethod"
 شهري (دفعة كل شهر)
 </option>
 
+<option value="دفعة واحدة">
+دفعة واحدة (كامل المبلغ)
+</option>
+
+<option value="دفعات مرنة">
+دفعات مرنة (تحدد المبالغ والمواعيد بنفسك)
+</option>
+
 </select>
+
+<div id="paymentHint" class="field-hint"></div>
+
+</div>
+
+<div id="rentPaidWrap" class="field span-2" style="display:none">
+
+<label>
+كم دفع المستأجر من الإيجار إلى الآن؟ (ريال) <span class="req">*</span>
+</label>
+
+<input
+name="rentPaid"
+id="rentPaid"
+type="text"
+data-num="dec"
+data-money
+inputmode="decimal"
+placeholder="إذا ما دفع شي اكتب 0"
+>
+
+<div class="field-hint">
+لأن العقد بدأ قبل اليوم، ينخصم المدفوع ويتقسم الباقي.
+</div>
+
+</div>
+
+<div id="rentOverdueWrap" class="field span-2" style="display:none">
+
+<label>
+مبلغ حل موعده وما اندفع (إن وجد)
+</label>
+
+<input
+name="rentOverdue"
+id="rentOverdue"
+type="text"
+data-num="dec"
+data-money
+inputmode="decimal"
+placeholder="إذا ما فيه متأخر اتركه فاضي"
+>
+
+<div class="field-hint">
+يصير أول دفعة في الجدول.
+</div>
+
+</div>
+
+<div class="field span-2">
+
+<label>
+مبلغ الضمان (إن وجد)
+</label>
+
+<input
+name="deposit"
+id="deposit"
+type="text"
+data-num="dec"
+data-money
+inputmode="decimal"
+placeholder="مبلغ يسترجعه المستأجر"
+>
 
 </div>
 
@@ -1892,6 +2111,8 @@ id="durationInfo"
 class="field span-4 duration-info"
 >
 </div>
+
+<div id="rulesNote" class="field span-4 rules-note"></div>
 
 <div
 id="paymentTableBox"
@@ -1939,6 +2160,7 @@ class="payment-lock"
 
 <td
 colspan="2"
+id="paymentTotalLabel"
 class="payment-total"
 >
 إجمالي الإيجار
@@ -1956,6 +2178,12 @@ class="payment-total"
 </tfoot>
 
 </table>
+
+<button type="button" id="paymentAdd" class="payment-add">
++ إضافة دفعة
+</button>
+
+<div id="paymentNote" class="payment-note" aria-live="polite"></div>
 
 </div>
 
@@ -2258,7 +2486,7 @@ v=v.replace(/٫/g,".").replace(/[^\d.]/g,"");
 /* 25.000 تعني خمسة وعشرين ألف */
 
 if(
-el.name==="annualRent" &&
+(el.name==="annualRent" || el.dataset.money!==undefined) &&
 /^\d+(\.\d{3})+$/.test(v)
 ){
 
@@ -2838,9 +3066,7 @@ target==="startDate" &&
 paymentDates.length
 ){
 
-renderPaymentRows(
-paymentDatesLocked()
-);
+renderPaymentRows();
 
 }
 
@@ -3366,8 +3592,7 @@ btn.classList.add(
 
 if(
 activePaymentIndex !== null &&
-contractStartDate &&
-g < contractStartDate
+!paymentDateAllowed(g)
 ){
 
 btn.disabled=true;
@@ -3425,84 +3650,21 @@ activePaymentIndex;
 const selectedDate=
 new Date(date);
 
-const contractStart=
-parseDate(startDate.value);
+const problem=
+paymentDateProblem(index,selectedDate);
 
-if(
-contractStart &&
-selectedDate < contractStart
-){
+if(problem){
 
-showError(
-"⚠️ لا يمكن اختيار تاريخ قبل تاريخ بداية العقد ("+
-formatPaymentDate(contractStart)+
-")"
-);
+showError(problem);
 
 return;
 
 }
 
-if(
-index>0 &&
-paymentDates[index-1]
-){
-
-const prevDate=
-paymentDates[index-1];
-
-if(
-selectedDate<=prevDate
-){
-
-showError(
-"⚠️ يجب أن يكون تاريخ الدفعة رقم ("+
-(index+1)+
-") بعد تاريخ الدفعة رقم "+
-index+
-" وهو "+
-formatPaymentDate(prevDate)
+setPaymentDate(
+index,
+selectedDate
 );
-
-return;
-
-}
-
-}
-
-if(
-index<
-paymentDates.length-1 &&
-paymentDates[index+1]
-){
-
-const nextDate=
-paymentDates[index+1];
-
-if(
-selectedDate>=nextDate
-){
-
-showError(
-"⚠️ يجب أن يكون تاريخ الدفعة رقم ("+
-(index+1)+
-") قبل تاريخ الدفعة رقم ("+
-(index+2)+
-") وهو "+
-formatPaymentDate(nextDate)
-);
-
-return;
-
-}
-
-}
-
-paymentDates[index]=
-selectedDate;
-
-customDates[index]=
-selectedDate;
 
 activePaymentIndex=null;
 
@@ -3512,9 +3674,7 @@ document
 .getElementById("calendarOverlay")
 .classList.remove("active");
 
-renderPaymentRows(
-paymentDatesLocked()
-);
+renderPaymentRows();
 
 return;
 
@@ -4534,6 +4694,60 @@ return false;
 
 }
 
+/* نوع الإقامة يظهر إذا كان الرقم يبدأ بـ 2 */
+const lessorIqama=document.getElementById("lessorIqama");
+const tenantIqama=document.getElementById("tenantIqama");
+
+function isResident(who){
+
+const category=
+who==="lessor"?lessorCategory:tenantCategory;
+
+return category.value==="فرد بالهوية" &&
+form
+.querySelector(`[name="${who}Id"]`)
+.value.trim()
+.startsWith("2");
+
+}
+
+["lessor","tenant"].forEach(
+who=>
+form
+.querySelector(`[name="${who}Id"]`)
+.addEventListener(
+"input",
+function(){
+
+document
+.getElementById(who+"IqamaWrap")
+.style.display=
+this.value.trim().startsWith("2")
+?
+""
+:
+"none";
+
+}
+)
+);
+
+/* المستأجر بإقامة عادية ما يجتمع مع السماح بالتأجير من الباطن */
+const SUBLEASE_CONFLICT=
+"⚠️ منصة إيجار ما تقبل مستأجر بإقامة عادية إذا كان التأجير من الباطن مسموح. اختر «غير مسموح» في شرط التأجير من الباطن.";
+
+function subleaseConflict(){
+
+const term=
+currentTerms().find(term=>term.key==="sublease");
+
+return Boolean(term) &&
+isResident("tenant") &&
+tenantIqama.value==="إقامة عادية" &&
+!["غير مسموح",UNSURE].includes(termAnswer(term).value);
+
+}
+
 function validateLessor(){
 
 if(isSubcontract()){
@@ -4559,8 +4773,18 @@ lessorCategory.value==="شركة أو مؤسسة بالسجل التجاري" &&
 !validateCR("lessorCr","رقم السجل التجاري للمؤجر")
 )return false;
 
-return validatePhoneAndIdentitySection(step2) &&
-validateDeed();
+if(!validatePhoneAndIdentitySection(step2))return false;
+
+if(
+isResident("lessor") &&
+lessorIqama.value==="إقامة عادية"
+)
+return failField(
+lessorIqama,
+"⚠️ منصة إيجار ما تقبل مؤجر فرد بإقامة عادية. لازم هوية وطنية أو إقامة مميزة."
+);
+
+return validateDeed();
 
 }
 
@@ -4577,6 +4801,19 @@ tenantCategory.value==="شركة أو مؤسسة بالسجل التجاري" &&
 )return false;
 
 if(!validatePhoneAndIdentitySection(step3))return false;
+
+const tenantDob=
+form.querySelector('[name="tenantDob"]');
+
+if(
+tenantCategory.value==="فرد بالهوية" &&
+tenantDob.value &&
+parseDate(tenantDob.value)>addMonths(todayDate(),-18*12)
+)
+return failField(
+form.querySelector('[data-date-target="tenantDob"]'),
+"⚠️ منصة إيجار تشترط أن يكون عمر المستأجر 18 سنة أو أكثر"
+);
 
 const tenantId=
 form.querySelector('[name="tenantId"]');
@@ -4966,6 +5203,14 @@ show(
 inUnitList("سكني",type)
 );
 
+show(
+"rooms",
+inUnitList("سكني",type)
+);
+
+field("rooms").required=
+inUnitList("سكني",type);
+
 const furnished=
 field("furnished").value==="نعم";
 
@@ -5135,8 +5380,6 @@ on:"نعم، بمبلغ يومي",
 inputs:[{label:"المبلغ اليومي",unit:"ريال"}]
 };
 
-const RENEWAL_HELP="المستأجر يقدر يلغي التجديد بدون سبب، والمؤجر لازم له سبب معتمد في إيجار: تأخر السداد، أو مشكلة هيكلية، أو استخدام شخصي له أو لأقاربه. والإشعار قبل النهاية بـ 60 يوم.";
-
 const DISPUTE={
 key:"dispute",
 group:"must",
@@ -5185,13 +5428,6 @@ group:"main",
 title:"تعديل الوحدة",
 help:"يعدل المستأجر الوحدة بالزيادة أو النقصان أو التغيير.",
 options:ALLOW
-},
-{
-key:"renewal",
-group:"main",
-title:"التجديد التلقائي",
-help:RENEWAL_HELP,
-options:["مفعّل بنفس المدة","غير مفعّل"]
 },
 DAILY_FINE
 ],
@@ -5303,17 +5539,6 @@ help:"الطرف اللي يبي ينهي العقد يدفع 20% من قيمة 
 options:["غير مفعّل","مفعّل"]
 },
 {
-key:"renewal",
-group:"main",
-title:"التجديد التلقائي",
-help:RENEWAL_HELP,
-options:["مفعّل بنفس المدة","مفعّل بمدة جديدة","غير مفعّل"],
-extra:{
-on:"مفعّل بمدة جديدة",
-inputs:[{label:"المدة الجديدة",unit:"شهر"}]
-}
-},
-{
 key:"discounts",
 group:"more",
 title:"التخفيضات التجارية",
@@ -5347,28 +5572,20 @@ inputs:[
 {key:"loading",group:"more",check:true,title:"للمراكز التجارية: التحميل والتفريغ",help:"يكون في الأوقات المحددة بدليل المركز."},
 {key:"insulation",group:"more",check:true,title:"عزل الأرضية",help:"على المستأجر، إذا كان نشاطه يستخدم الماء والصرف الصحي."},
 {key:"phoneLines",group:"more",check:true,title:"إلغاء أو نقل خطوط الهاتف",help:"على المستأجر بعد نهاية العقد."},
-DAILY_FINE,
-{
-key:"bills",
-group:"finance",
-title:"فواتير الخدمات",
-help:"الكهرباء والماء والغاز، يدفعها المستأجر.",
-options:["حسب الاستهلاك الفعلي","مبلغ ثابت"],
-extra:{
-on:"مبلغ ثابت",
-inputs:[{label:"المبلغ",unit:"ريال"}]
-}
-}
+DAILY_FINE
 ]
 
 };
+
+/* عقد المزرعة في إيجار عقد تجاري */
+TERMS["زراعي"]=TERMS["تجاري"];
 
 const TERM_GROUPS=["must","main","more","finance"];
 
 const termsBox=document.getElementById("termsBox");
 
 /* نحفظ اختيارات كل نوع لحاله */
-const termAnswers={"سكني":{},"تجاري":{}};
+const termAnswers={"سكني":{},"تجاري":{},"زراعي":{}};
 
 function currentTerms(group){
 
@@ -5862,7 +6079,7 @@ required
 <div class="field">
 
 <label>
-مساحة الوحدة (م²)
+مساحة الوحدة (م²) <span class="req">*</span>
 </label>
 
 <input
@@ -5871,6 +6088,7 @@ class="unit-area"
 data-unit-field="area"
 inputmode="decimal"
 data-num="dec"
+required
 >
 
 <div class="area-hint" aria-live="polite"></div>
@@ -5931,6 +6149,22 @@ data-unit-field="mezzanine"
 <option>لا</option>
 
 </select>
+
+</div>
+
+<div class="field" data-unit-rule="rooms" style="display:none">
+
+<label>
+إجمالي عدد الغرف <span class="req">*</span>
+</label>
+
+<input
+name="rooms_${unitNumber}"
+type="text"
+inputmode="numeric"
+data-num="int"
+data-unit-field="rooms"
+>
 
 </div>
 
@@ -6134,6 +6368,8 @@ card
 
 updateAddUnitButton();
 
+renderUnitRents();
+
 }
 
 function deleteUnit(card){
@@ -6158,6 +6394,8 @@ card.remove();
 renumberUnits();
 
 updateAddUnitButton();
+
+renderUnitRents();
 
 }
 
@@ -6411,7 +6649,7 @@ option
 generateDurations();
 
 /* =========================================================
-   قاعدة 90 يوم
+   انتهاء العقد والمدة المتبقية
 ========================================================= */
 
 function contractEnded(){
@@ -6430,66 +6668,6 @@ addMonths(start,Number(duration.value))<=todayDate()
 const endedMessage=
 "⚠️ هذا العقد منتهي. تاريخ البداية مع المدة ينتهي قبل تاريخ اليوم، يرجى تعديل التاريخ أو المدة.";
 
-function validate90DayRule(){
-
-if(contractEnded())
-return failField(duration,endedMessage);
-
-
-if(
-!duration.value ||
-!startDate.value
-)
-return true;
-
-const months=
-Number(duration.value);
-
-if(months>3)
-return true;
-
-const start=
-parseDate(
-startDate.value
-);
-
-const today=
-todayDate();
-
-if(
-!start ||
-start>=today
-)
-return true;
-
-const end=
-addMonths(
-start,
-months
-);
-
-const minimumEnd=
-addDays(
-today,
-90
-);
-
-if(
-end<minimumEnd
-){
-
-showError(
-"⚠️ لا يمكن اختيار هذه المدة والتاريخ. يجب أن يكون متبقيًا حتى انتهاء العقد 90 يومًا على الأقل من تاريخ اليوم."
-);
-
-return false;
-
-}
-
-return true;
-
-}
-
 function updateDurationInfo(){
 
 durationInfo.classList.remove(
@@ -6502,54 +6680,28 @@ if(
 )
 return;
 
+let text="";
+
 if(contractEnded()){
 
-durationInfo.textContent=
-endedMessage;
+text=endedMessage;
 
-durationInfo.classList.add(
-"active"
-);
-
-return;
-
-}
-
-const months=
-Number(duration.value);
-
-if(months>3)
-return;
-
-const start=
-parseDate(
-startDate.value
-);
-
-const today=
-todayDate();
-
-if(start>=today)
-return;
-
-const end=
+}else if(
 addMonths(
-start,
-months
-);
-
-const minimum=
-addDays(
-today,
-90
-);
-
-if(
-end<minimum
+parseDate(startDate.value),
+Number(duration.value)
+)<addMonths(todayDate(),1)
 ){
 
-durationInfo.textContent=
-"⚠️ يجب أن يكون متبقيًا حتى انتهاء العقد 90 يومًا على الأقل من تاريخ اليوم.";
+/* تنبيه فقط، ما يوقف العميل */
+text=
+"⚠️ باقي أقل من شهر على نهاية العقد، وممكن إيجار ما يقبله. أرسل طلبك ونتأكد لك.";
+
+}
+
+if(!text)return;
+
+durationInfo.textContent=text;
 
 durationInfo.classList.add(
 "active"
@@ -6557,285 +6709,1073 @@ durationInfo.classList.add(
 
 }
 
-}
 
 /* =========================================================
-   جدول الدفعات
+   إيجار كل وحدة (إذا كانت أكثر من وحدة)
 ========================================================= */
 
-function paymentDatesLocked(){
+function hasUnitRents(){
 
-if(!startDate.value)
-return false;
+return !isSubcontract() &&
+unitsContainer.querySelectorAll(".unit-card").length>1;
+
+}
+
+function renderUnitRents(){
+
+const box=
+document.getElementById("unitRentsBox");
+
+const wasMulti=
+annualRent.readOnly;
+
+const multi=
+hasUnitRents();
+
+box.style.display=
+multi?"":"none";
+
+annualRent.readOnly=multi;
+
+const list=
+document.getElementById("unitRents");
+
+list.innerHTML="";
+
+if(!multi){
+
+/* رجعت وحدة واحدة: الإيجار إيجارها هي */
+if(wasMulti && !isSubcontract()){
+
+annualRent.value=
+unitsContainer.querySelector(".unit-card").dataset.rent||"";
+
+updatePaymentTable();
+
+}
+
+return;
+
+}
+
+const cards=
+Array.from(
+unitsContainer.querySelectorAll(".unit-card")
+);
+
+/* أول ما تنضاف وحدة ثانية، المبلغ المكتوب يبقى للوحدة الأولى */
+if(!wasMulti)
+cards[0].dataset.rent=annualRent.value;
+
+cards.forEach(
+(card,index)=>{
+
+const wrap=
+document.createElement("div");
+
+const label=
+document.createElement("label");
+
+const input=
+document.createElement("input");
+
+const name=
+card
+.querySelector('[data-unit-field="unitName"]')
+.value.trim();
+
+input.id="unitRent_"+(index+1);
+label.htmlFor=input.id;
+
+label.textContent=
+`وحدة ${index+1}`+
+(name?` (${name})`:"");
+
+input.type="text";
+input.inputMode="decimal";
+input.dataset.num="dec";
+input.dataset.money="";
+input.value=card.dataset.rent||"";
+
+input.addEventListener(
+"input",
+function(){
+
+card.dataset.rent=input.value;
+
+sumUnitRents();
+
+}
+);
+
+wrap.append(label,input);
+list.appendChild(wrap);
+
+}
+);
+
+sumUnitRents();
+
+}
+
+function sumUnitRents(){
+
+const total=
+Array.from(
+unitsContainer.querySelectorAll(".unit-card")
+).reduce(
+(sum,card)=>sum+(Number(card.dataset.rent)||0),
+0
+);
+
+annualRent.value=
+total?String(Math.round(total*100)/100):"";
+
+updatePaymentTable();
+
+}
+
+function validateUnitRents(){
+
+if(!hasUnitRents())return true;
+
+for(
+const input of
+document.querySelectorAll("#unitRents input")
+){
+
+if(!(Number(input.value)>0))
+return failField(
+input,
+"⚠️ يرجى كتابة الإيجار السنوي لكل وحدة"
+);
+
+}
+
+return true;
+
+}
+
+unitsContainer.addEventListener(
+"change",
+function(e){
+
+if(e.target.matches('[data-unit-field="unitName"]'))
+renderUnitRents();
+
+}
+);
+
+contractType.addEventListener(
+"change",
+function(){
+
+renderUnitRents();
+updatePaymentTable();
+
+}
+);
+
+/* =========================================================
+   جدول الدفعات (حسب قواعد منصة إيجار، 29 ديسمبر 2026)
+========================================================= */
+
+/* أقل مدة للعقد بالأشهر لكل طريقة دفع */
+const PAYMENT_MIN_MONTHS={
+"سنوي":12,
+"نصف سنوي":6,
+"ربع سنوي":2,
+"شهري":1,
+"دفعة واحدة":0,
+"دفعات مرنة":2
+};
+
+const rentPaid=document.getElementById("rentPaid");
+const rentOverdue=document.getElementById("rentOverdue");
+const deposit=document.getElementById("deposit");
+const paymentAdd=document.getElementById("paymentAdd");
+const paymentNote=document.getElementById("paymentNote");
+
+let paymentAmounts=[];
+
+/* المتأخر المستحق يكون أول دفعة ومقفل */
+let paymentFirstLocked=false;
+
+let customDates={};
+let customDatesKey="";
+
+let flexRows=[];
+let flexKey="";
+let flexTouched=false;
+
+function money(number){
+
+return Math.round(number*100)/100;
+
+}
+
+function isBackdated(){
+
+return Boolean(startDate.value) &&
+parseDate(startDate.value)<todayDate();
+
+}
+
+function isFlexible(){
+
+return paymentMethod.value==="دفعات مرنة";
+
+}
+
+function getTotalRent(){
+
+return money(
+parseFloat(annualRent.value)*
+Number(duration.value)/12
+);
+
+}
+
+function getPaidRent(){
+
+return isBackdated()
+?
+Number(rentPaid.value)||0
+:
+0;
+
+}
+
+function getRemainingRent(){
+
+return money(getTotalRent()-getPaidRent());
+
+}
+
+/* أول وآخر موعد مسموح لدفعة */
+function paymentBounds(){
 
 const start=
-parseDate(
-startDate.value
-);
+parseDate(startDate.value);
 
 const today=
 todayDate();
 
-return daysBetween(
-start,
-today
-)>=2;
+return{
+min:start>today?start:today,
+max:addDays(
+addMonths(start,Number(duration.value)),
+-11
+)
+};
 
 }
 
-function getPaymentSettings(){
+function paymentDateAllowed(date){
 
-const months={
+const {min,max}=paymentBounds();
+
+return date>=min && date<=max;
+
+}
+
+function paymentDateProblem(index,date){
+
+const {min,max}=paymentBounds();
+
+if(date<min)
+return "⚠️ أول موعد مسموح للدفعة هو "+formatPaymentDate(min);
+
+if(date>max)
+return "⚠️ آخر موعد مسموح للدفعة قبل نهاية العقد بـ 10 أيام، وهو "+formatPaymentDate(max);
+
+if(
+paymentDates.some(
+(other,i)=>
+i!==index &&
+dateKey(other)===dateKey(date)
+)
+)
+return "⚠️ فيه دفعة ثانية بنفس التاريخ، اختر تاريخ مختلف";
+
+if(isFlexible())return "";
+
+if(
+index>0 &&
+date<paymentDates[index-1]
+)
+return "⚠️ موعد هذه الدفعة لازم يكون بعد الدفعة اللي قبلها";
+
+if(
+paymentDates[index+1] &&
+date>paymentDates[index+1]
+)
+return "⚠️ موعد هذه الدفعة لازم يكون قبل الدفعة اللي بعدها";
+
+return "";
+
+}
+
+function setPaymentDate(index,date){
+
+if(isFlexible()){
+
+flexRows[index-(paymentFirstLocked?1:0)].date=date;
+
+flexRows.sort((a,b)=>a.date-b.date);
+
+buildFlexRows();
+
+return;
+
+}
+
+paymentDates[index]=date;
+customDates[index]=date;
+
+}
+
+function regularPlan(){
+
+const start=
+parseDate(startDate.value);
+
+const total=
+getTotalRent();
+
+if(paymentMethod.value==="دفعة واحدة")
+return [{date:start,amount:total}];
+
+const step={
 "شهري":1,
 "ربع سنوي":3,
 "نصف سنوي":6,
 "سنوي":12
 }[paymentMethod.value];
 
-const total=
-Number(duration.value);
+const count=
+Math.ceil(Number(duration.value)/step);
 
-if(!months || !total)return null;
+const each=
+money(parseFloat(annualRent.value)*step/12);
+
+let remaining=total;
+
+return Array.from(
+{length:count},
+(_,i)=>{
+
+/* الدفعة الأخيرة تأخذ المتبقي */
+const amount=
+i===count-1?money(remaining):each;
+
+remaining-=amount;
 
 return{
-months,
-total,
-count:Math.ceil(total/months)
+date:addMonths(start,i*step),
+amount
 };
 
 }
-
-let paymentAmounts=[];
-
-function getTotalRent(){
-
-return Math.round(
-parseFloat(annualRent.value)*
-Number(duration.value)/12*100
-)/100;
+);
 
 }
 
-let customDates={};
-let customDatesKey="";
+/* العقد القديم: ينخصم المدفوع، والمتأخر يصير أول دفعة */
+function buildRegularRows(){
 
-function paymentPlanKey(){
+let rows=regularPlan();
 
-return [
+paymentFirstLocked=false;
+
+if(isBackdated()){
+
+const today=
+todayDate();
+
+const future=
+rows.filter(row=>row.date>today);
+
+const due=
+money(
+rows
+.filter(row=>row.date<=today)
+.reduce((sum,row)=>sum+row.amount,0)
+);
+
+const overdue=
+money(due-getPaidRent());
+
+let credit=
+Math.max(0,-overdue);
+
+rows=
+future
+.map(
+row=>{
+
+const used=
+Math.min(credit,row.amount);
+
+credit=money(credit-used);
+
+return{
+date:row.date,
+amount:money(row.amount-used)
+};
+
+}
+)
+.filter(row=>row.amount>0);
+
+if(overdue>0){
+
+rows.unshift({date:today,amount:overdue});
+
+paymentFirstLocked=true;
+
+}
+
+}
+
+const key=[
 startDate.value,
 duration.value,
-paymentMethod.value
+paymentMethod.value,
+rows.length
 ].join("|");
+
+/* المواعيد المعدلة تبقى ما دامت خطة الدفع نفسها */
+if(customDatesKey!==key){
+customDates={};
+customDatesKey=key;
+}
+
+paymentDates=
+rows.map((row,i)=>customDates[i]||row.date);
+
+paymentAmounts=
+rows.map(row=>row.amount);
+
+}
+
+function getOverdue(){
+
+return isBackdated() && isFlexible()
+?
+Number(rentOverdue.value)||0
+:
+0;
+
+}
+
+function splitFlexEqually(){
+
+const total=
+Math.max(0,money(getRemainingRent()-getOverdue()));
+
+const each=
+Math.floor(total/flexRows.length);
+
+flexRows.forEach(
+(row,i)=>{
+
+row.amount=
+i===flexRows.length-1
+?
+money(total-each*(flexRows.length-1))
+:
+each;
+
+}
+);
+
+}
+
+function buildFlexRows(){
+
+const key=
+[startDate.value,duration.value].join("|");
+
+const {min,max}=paymentBounds();
+
+if(key!==flexKey){
+
+flexKey=key;
+flexTouched=false;
+
+const middle=
+addDays(min,Math.floor(daysBetween(min,max)/2));
+
+const first=
+getOverdue()>0?addDays(min,1):min;
+
+flexRows=
+max<=min
+?
+[{date:min,amount:0}]
+:
+[{date:first,amount:0},{date:middle,amount:0}]
+.filter((row,i,all)=>!i||row.date>all[0].date);
+
+}
+
+const overdue=getOverdue();
+
+/* تاريخ اليوم محجوز للمتأخر */
+if(
+overdue>0 &&
+flexRows[0] &&
+dateKey(flexRows[0].date)===dateKey(todayDate())
+){
+
+const free=
+freeFlexDate();
+
+if(free){
+flexRows[0].date=free;
+flexRows.sort((a,b)=>a.date-b.date);
+}
+
+}
+
+if(!flexTouched && flexRows.length)
+splitFlexEqually();
+
+paymentFirstLocked=overdue>0;
+
+/* ما بقى شي يتوزع: يا مدفوع كامل، أو المتأخر هو كل الباقي */
+if(getRemainingRent()-overdue<=0){
+
+paymentDates=overdue>0?[todayDate()]:[];
+paymentAmounts=overdue>0?[overdue]:[];
+
+return;
+
+}
+
+paymentDates=
+flexRows.map(row=>row.date);
+
+paymentAmounts=
+flexRows.map(row=>Number(row.amount)||0);
+
+if(paymentFirstLocked){
+paymentDates.unshift(todayDate());
+paymentAmounts.unshift(overdue);
+}
+
+}
+
+/* أول يوم فاضي بعد آخر دفعة، أو أي يوم فاضي */
+function freeFlexDate(){
+
+const {min,max}=paymentBounds();
+
+const used=
+new Set(flexRows.map(row=>dateKey(row.date)));
+
+if(getOverdue()>0)
+used.add(dateKey(todayDate()));
+
+const last=
+flexRows.length
+?
+flexRows[flexRows.length-1].date
+:
+null;
+
+const next=
+last?addMonths(last,1):min;
+
+if(next<=max && !used.has(dateKey(next)))
+return next;
+
+for(
+let day=min;
+day<=max;
+day=addDays(day,1)
+){
+if(!used.has(dateKey(day)))return day;
+}
+
+return null;
+
+}
+
+function flexDifference(){
+
+return money(
+getRemainingRent()-
+paymentAmounts.reduce((sum,amount)=>sum+amount,0)
+);
+
+}
+
+paymentAdd.addEventListener(
+"click",
+function(){
+
+const date=
+freeFlexDate();
+
+if(!date){
+
+showError("⚠️ ما بقى موعد فاضي لدفعة جديدة");
+
+return;
+
+}
+
+flexRows.push({date,amount:0});
+
+flexRows.sort((a,b)=>a.date-b.date);
+
+if(flexTouched){
+
+/* الدفعة الجديدة تاخذ المبلغ الباقي */
+const rest=
+money(
+getRemainingRent()-getOverdue()-
+flexRows.reduce((sum,row)=>sum+(Number(row.amount)||0),0)
+);
+
+flexRows.find(row=>row.date===date).amount=
+Math.max(0,rest);
+
+}
+
+updatePaymentTable();
+
+}
+);
+
+/* الخيارات المتاحة حسب المدة وتاريخ البداية */
+function updateFinanceOptions(){
+
+const months=
+Number(duration.value);
+
+Array.from(paymentMethod.options).forEach(
+option=>{
+
+option.disabled=
+Boolean(months) &&
+months<(PAYMENT_MIN_MONTHS[option.value]||0);
+
+}
+);
+
+if(paymentMethod.selectedOptions[0]?.disabled)
+paymentMethod.value="";
+
+document
+.getElementById("paymentHint")
+.textContent=
+months && months<12
+?
+"المتاح لمدة عقدك في إيجار: "+
+Array.from(paymentMethod.options)
+.filter(option=>option.value && !option.disabled)
+.map(option=>option.value)
+.join("، ")
+:
+"";
+
+const old=
+isBackdated();
+
+document
+.getElementById("rentPaidWrap")
+.style.display=
+old?"":"none";
+
+rentPaid.required=old;
+
+document
+.getElementById("rentOverdueWrap")
+.style.display=
+old && isFlexible()?"":"none";
+
+const notes=[];
+
+if(renewalText()){
+
+notes.push(
+"🔁 التجديد التلقائي: "+renewalText()+"."+
+(
+months>=3
+?
+" بعد توثيق العقد يقدر المستأجر يلغيه بدون سبب، والمؤجر بسبب معتمد، قبل نهاية العقد بأكثر من 60 يوم."
+:
+""
+)
+);
+
+}
+
+if(["تجاري","زراعي"].includes(contractType.value))
+notes.push(
+"💡 فواتير الكهرباء والماء والغاز: يدفعها المستأجر حسب الاستهلاك. إيجار ما يقبل مبلغ ثابت إلا لوحدة لها حد مسجل عنده."
+);
+
+const box=
+document.getElementById("rulesNote");
+
+box.textContent=notes.join("\n");
+
+box.classList.toggle(
+"active",
+notes.length>0
+);
+
+}
+
+function renewalText(){
+
+if(!duration.value || isSubcontract())return "";
+
+return Number(duration.value)>=3
+?
+"مفعّل حسب نظام إيجار"
+:
+"لا يوجد (المدة أقل من 3 أشهر)";
 
 }
 
 function updatePaymentTable(){
 
+updateFinanceOptions();
+
 paymentTableBody.innerHTML="";
 
-paymentTableBox.classList.remove(
-"active"
-);
-
-paymentLock.classList.remove(
-"active"
-);
+paymentTableBox.classList.remove("active");
+paymentLock.classList.remove("active");
+paymentAdd.classList.remove("active");
 
 paymentDates=[];
-
 paymentAmounts=[];
-
-const rent=
-parseFloat(
-annualRent.value
-);
-
-const settings=
-getPaymentSettings();
+paymentFirstLocked=false;
 
 if(
-!Number.isFinite(rent) ||
-rent<=0 ||
-!settings ||
-!startDate.value
+!(parseFloat(annualRent.value)>0) ||
+!paymentMethod.value ||
+!duration.value ||
+!startDate.value ||
+contractEnded()
 )
 return;
 
-const start=
-parseDate(
-startDate.value
-);
+if(isFlexible()){
 
-const locked=
-paymentDatesLocked();
+buildFlexRows();
 
-if(locked){
+paymentAdd.classList.add("active");
 
-paymentLock.textContent=
-"🔴 لا يمكن تعديل مواعيد الدفعات لأن تاريخ بداية العقد سابق لتاريخ اليوم بيومين أو أكثر.";
+}else{
 
-paymentLock.classList.add(
-"active"
-);
+buildRegularRows();
 
 }
 
-/* المواعيد المعدلة تبقى ما دام التاريخ والمدة والطريقة نفسها */
+renderPaymentRows();
 
-if(customDatesKey!==paymentPlanKey()){
+paymentTableBox.classList.add("active");
 
-customDates={};
+const paid=
+getPaidRent();
 
-customDatesKey=
-paymentPlanKey();
-
-}
-
-const totalRent=
-getTotalRent();
-
-let remaining=totalRent;
-
-for(
-let i=0;
-i<settings.count;
-i++
-){
-
-paymentDates.push(
-customDates[i] ||
-addMonths(
-start,
-i*settings.months
-)
-);
-
-/* الدفعة الأخيرة تأخذ المتبقي */
-
-const amount=
-i===settings.count-1
-?
-Math.round(remaining*100)/100
-:
-Math.round(rent*settings.months/12*100)/100;
-
-paymentAmounts.push(amount);
-
-remaining-=amount;
-
-}
-
-renderPaymentRows(
-locked
-);
-
-paymentTableBox.classList.add(
-"active"
-);
+document
+.getElementById("paymentTotalLabel")
+.textContent=
+paid>0?"الباقي بعد خصم المدفوع":"إجمالي الإيجار";
 
 paymentTotal.textContent=
-formatMoney(totalRent)+
+formatMoney(Math.max(0,getRemainingRent()))+
 " ريال";
+
+if(paymentFirstLocked){
+
+paymentLock.textContent=
+"🔴 الدفعة الأولى مبلغ متأخر مستحق الآن، وإيجار ما يسمح بتعديلها.";
+
+paymentLock.classList.add("active");
 
 }
 
-function renderPaymentRows(
-locked
-){
+}
+
+function updatePaymentNote(){
+
+let text="";
+let bad=false;
+
+const paid=
+getPaidRent();
+
+if(paid>getTotalRent()){
+
+text="⚠️ المبلغ المدفوع أكبر من إجمالي الإيجار";
+bad=true;
+
+}else if(isFlexible()){
+
+const difference=
+flexDifference();
+
+if(difference){
+
+bad=true;
+
+text=
+difference>0
+?
+`⚠️ باقي ${formatMoney(difference)} ريال ما توزعت على الدفعات`
+:
+`⚠️ الدفعات زايدة ${formatMoney(-difference)} ريال عن المطلوب`;
+
+}else{
+
+text="✅ مجموع الدفعات مضبوط";
+
+}
+
+}else if(!paymentDates.length){
+
+text="✅ الإيجار مدفوع بالكامل";
+
+}
+
+if(isBackdated() && paymentDates.length){
+
+text+=
+(text?"\n":"")+
+"إيجار يبدأ جدول الدفعات من تاريخ تفعيل العقد، فممكن تختلف المواعيد شوي.";
+
+}
+
+paymentNote.textContent=text;
+
+paymentNote.classList.toggle("bad",bad);
+
+paymentNote.classList.toggle("active",Boolean(text));
+
+}
+
+function renderPaymentRows(){
 
 paymentTableBody.innerHTML="";
 
 paymentDates.forEach(
 (date,index)=>{
 
+const locked=
+paymentFirstLocked && index===0;
+
 const row=
-document.createElement(
-"tr"
-);
+document.createElement("tr");
 
 const num=
-document.createElement(
-"td"
-);
+document.createElement("td");
 
-num.textContent=
-index+1;
+num.textContent=index+1;
 
 const dateCell=
-document.createElement(
-"td"
-);
+document.createElement("td");
 
 const button=
-document.createElement(
-"button"
-);
+document.createElement("button");
 
 button.type="button";
 
 button.className=
 "payment-date-btn"+
-(
-locked
-?
-" locked"
-:
-""
-);
+(locked?" locked":"");
+
+button.disabled=locked;
 
 button.textContent=
-formatPaymentDate(
-date
-);
-
-if(!locked){
+formatPaymentDate(date);
 
 button.addEventListener(
 "click",
-function(){
-
-openPaymentCalendar(
-index
+()=>openPaymentCalendar(index)
 );
 
-}
-);
-
-}
-
-dateCell.appendChild(
-button
-);
+dateCell.appendChild(button);
 
 const amountCell=
-document.createElement(
-"td"
+document.createElement("td");
+
+if(isFlexible() && !locked){
+
+amountCell.appendChild(
+createFlexAmount(index)
 );
+
+}else{
 
 amountCell.textContent=
 formatMoney(paymentAmounts[index])+
 " ريال";
 
-row.appendChild(
-num
-);
+}
 
-row.appendChild(
-dateCell
-);
+row.append(num,dateCell,amountCell);
 
-row.appendChild(
-amountCell
-);
-
-paymentTableBody.appendChild(
-row
-);
+paymentTableBody.appendChild(row);
 
 }
 );
 
+updatePaymentNote();
+
 }
+
+function createFlexAmount(index){
+
+const flexIndex=
+index-(paymentFirstLocked?1:0);
+
+const cell=
+document.createElement("div");
+
+cell.className="payment-amount-cell";
+
+const input=
+document.createElement("input");
+
+input.type="text";
+input.inputMode="decimal";
+input.dataset.num="dec";
+input.dataset.money="";
+
+input.setAttribute(
+"aria-label",
+`قيمة الدفعة ${index+1}`
+);
+
+input.value=
+flexRows[flexIndex].amount||"";
+
+input.addEventListener(
+"input",
+function(){
+
+flexTouched=true;
+
+flexRows[flexIndex].amount=
+Number(input.value)||0;
+
+paymentAmounts[index]=
+flexRows[flexIndex].amount;
+
+updatePaymentNote();
+
+}
+);
+
+cell.appendChild(input);
+
+if(flexRows.length>1){
+
+const remove=
+document.createElement("button");
+
+remove.type="button";
+remove.textContent="✕";
+
+remove.setAttribute(
+"aria-label",
+`حذف الدفعة ${index+1}`
+);
+
+remove.addEventListener(
+"click",
+function(){
+
+flexRows.splice(flexIndex,1);
+
+updatePaymentTable();
+
+}
+);
+
+cell.appendChild(remove);
+
+}
+
+return cell;
+
+}
+
+function validatePayments(){
+
+if(!isBackdated() && !isFlexible())return true;
+
+if(getPaidRent()>getTotalRent())
+return failField(
+rentPaid,
+"⚠️ المبلغ المدفوع أكبر من إجمالي الإيجار"
+);
+
+if(!isFlexible() || getRemainingRent()===0)return true;
+
+if(getOverdue()>getRemainingRent())
+return failField(
+rentOverdue,
+"⚠️ المبلغ المتأخر أكبر من الباقي من الإيجار"
+);
+
+const first=
+paymentFirstLocked?1:0;
+
+const inputs=
+paymentTableBody.querySelectorAll("input");
+
+/* إذا المتأخر هو كل الباقي، ما يحتاج دفعات ثانية */
+if(getOverdue()===getRemainingRent())return true;
+
+for(
+let i=first;
+i<paymentDates.length;
+i++
+){
+
+if(!(paymentAmounts[i]>0))
+return failField(
+inputs[i-first],
+"⚠️ كل دفعة لازم يكون مبلغها أكبر من صفر"
+);
+
+if(!paymentDateAllowed(paymentDates[i]))
+return failField(
+paymentTableBody.querySelectorAll(".payment-date-btn")[i],
+"⚠️ موعد الدفعة لازم يكون من اليوم أو بداية العقد إلى قبل نهايته بـ 10 أيام. إذا باقي على العقد مدة قصيرة اختر «دفعة واحدة»."
+);
+
+}
+
+if(flexDifference())
+return failField(
+paymentNote,
+"⚠️ مجموع الدفعات لازم يساوي الباقي من الإيجار بالضبط ("+
+formatMoney(getRemainingRent())+
+" ريال)"
+);
+
+return true;
+
+}
+
+[rentPaid,rentOverdue].forEach(
+input=>
+input.addEventListener(
+"input",
+updatePaymentTable
+)
+);
+
 
 function paymentCalendarMode(){
 
@@ -6856,15 +7796,6 @@ formatGregorian(date);
 
 function openPaymentCalendar(index){
 
-if(paymentDatesLocked()){
-
-showError(
-"⚠️ لا يمكن تعديل مواعيد الدفعات لأن تاريخ بداية العقد سابق لتاريخ اليوم بيومين أو أكثر."
-);
-
-return;
-
-}
 
 activePaymentIndex=
 index;
@@ -6966,18 +7897,19 @@ maximumFractionDigits:2
 
 function getPaymentSummary(){
 
-const settings=
-getPaymentSettings();
-
-if(!settings || !paymentDates.length)return "";
+if(!paymentDates.length)return "";
 
 const line=i=>
-`${i+1}. ${messageDate(paymentDates[i])} - ${messageMoney(paymentAmounts[i])} ريال`;
+`${i+1}. ${messageDate(paymentDates[i])} - ${messageMoney(paymentAmounts[i])} ريال`+
+(i===0 && paymentFirstLocked?" (متأخر مستحق الآن)":"");
 
 const last=
 paymentDates.length-1;
 
-if(paymentDates.length<=24){
+if(
+paymentDates.length<=24 ||
+isFlexible()
+){
 
 return paymentDates
 .map((_,i)=>line(i))
@@ -6987,18 +7919,13 @@ return paymentDates
 
 /* العقود الطويلة: ملخص حتى ما تطول رسالة الواتساب،
    مع أي دفعة تغير موعدها يدويا */
-
-const start=
-parseDate(startDate.value);
-
 const shown=
 paymentDates
 .map((_,i)=>i)
 .filter(i=>
-i===0 ||
+i<=(paymentFirstLocked?1:0) ||
 i===last ||
-dateKey(paymentDates[i])!==
-dateKey(addMonths(start,i*settings.months))
+Boolean(customDates[i])
 );
 
 return [
@@ -7007,6 +7934,7 @@ return [
 ].join("\n");
 
 }
+
 
 function messageMoney(number){
 
@@ -7123,6 +8051,18 @@ getFieldValue(
 "furnished"
 ),
 
+rooms:
+card.querySelector(
+'[data-unit-field="rooms"]'
+).value.trim(),
+
+rent:
+cards.length>1
+?
+card.dataset.rent||""
+:
+"",
+
 furnishType:
 getFieldValue(
 "furnishType"
@@ -7224,10 +8164,30 @@ if(!validateProperty())return false;
 
 if(!validateSection(step5))return false;
 
+if(!validateUnitRents())return false;
+
 if(!(Number(annualRent.value)>0))
 return failField(annualRent,"⚠️ قيمة الإيجار يجب أن تكون أكبر من صفر");
 
-return validate90DayRule();
+if(contractEnded())
+return failField(duration,endedMessage);
+
+if(subleaseConflict()){
+
+const body=
+document.getElementById("termsBody");
+
+if(body.hidden)
+document.getElementById("termsToggle").click();
+
+return failField(
+document.getElementById("term_sublease"),
+SUBLEASE_CONFLICT
+);
+
+}
+
+return validatePayments();
 
 }
 
@@ -7335,6 +8295,14 @@ lines,
 d.get("lessorId")
 );
 
+if(isResident("lessor")){
+addLine(
+lines,
+"نوع الإقامة",
+d.get("lessorIqama")
+);
+}
+
 addLine(
 lines,
 "الميلاد",
@@ -7429,6 +8397,12 @@ d.get("lessorAgencyNumberDirect")
 
 addLine(
 lines,
+"نوع وثيقة الملكية",
+d.get("deedType")
+);
+
+addLine(
+lines,
 "رقم الصك",
 d.get("deedNumber")
 );
@@ -7473,6 +8447,14 @@ tenantLines,
 "الهوية/الإقامة",
 d.get("tenantId")
 );
+
+if(isResident("tenant")){
+addLine(
+tenantLines,
+"نوع الإقامة",
+d.get("tenantIqama")
+);
+}
 
 addLine(
 tenantLines,
@@ -7693,6 +8675,18 @@ unit.area+" م²"+(areaProblem(unit.type,unit.area)?" ⚠️ خارج حدود �
 ""
 );
 
+if(unit.rooms){
+unitLines.push(
+`- عدد الغرف: ${unit.rooms}`
+);
+}
+
+if(unit.rent){
+unitLines.push(
+`- الإيجار السنوي للوحدة: ${messageMoney(Number(unit.rent))} ريال`
+);
+}
+
 addLine(
 unitLines,
 "الوحدة مؤثثة؟",
@@ -7836,6 +8830,30 @@ financeLines,
 "طريقة دفع الإيجار",
 d.get("paymentMethod")
 );
+
+if(isBackdated()){
+
+financeLines.push(
+`- المدفوع من الإيجار إلى الآن: ${messageMoney(getPaidRent())} ريال`
+);
+
+}
+
+if(Number(deposit.value)>0){
+
+financeLines.push(
+`- مبلغ الضمان: ${messageMoney(Number(deposit.value))} ريال`
+);
+
+}
+
+if(renewalText()){
+
+financeLines.push(
+`- التجديد التلقائي: ${renewalText()}`
+);
+
+}
 
 financeLines.push(
 ...getFinanceTermLines()
@@ -8622,6 +9640,9 @@ function updateSoftWarning(){
 if(!step5.classList.contains("active"))return;
 
 const notes=[];
+
+if(subleaseConflict())
+notes.push(SUBLEASE_CONFLICT);
 
 const adultLimit=
 addMonths(todayDate(),-18*12);
