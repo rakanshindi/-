@@ -4922,6 +4922,68 @@ expanded?"none":"block";
 
 updateAreaHint(card);
 
+updateUnitRules(card);
+
+}
+
+/* قواعد شاشة الوحدة في منصة إيجار (29 ديسمبر 2026):
+   التأثيث للوحدات السكنية، والميزانين للوحدات التجارية،
+   ودواليب المطبخ إذا فيه مطبخ */
+function inUnitList(list,type){
+
+return UNIT_TYPES[list].common.includes(type) ||
+UNIT_TYPES[list].more.includes(type);
+
+}
+
+function updateUnitRules(card){
+
+const field=
+name=>
+card.querySelector(`[data-unit-field="${name}"]`);
+
+const show=
+(name,visible)=>{
+
+card.querySelector(
+`[data-unit-rule="${name}"]`
+).style.display=
+visible?"":"none";
+
+/* المخفي ينمسح حتى ما يوصل في الرسالة */
+if(!visible){
+field(name).value="";
+field(name).classList.remove("field-error");
+}
+
+};
+
+const type=
+field("unitType").value;
+
+show(
+"furnished",
+inUnitList("سكني",type)
+);
+
+const furnished=
+field("furnished").value==="نعم";
+
+show("furnishType",furnished);
+
+field("furnishType").required=furnished;
+
+show(
+"mezzanine",
+inUnitList("تجاري",type) ||
+Boolean(SINGLE_USE[type])
+);
+
+show(
+"kitchenCabinets",
+/[1-9١-٩۱-۹]/.test(field("kitchens").value)
+);
+
 }
 
 function areaProblem(type,area){
@@ -5013,6 +5075,16 @@ function(e){
 
 if(e.target.matches(".unit-type,.unit-area")){
 updateAreaHint(
+e.target.closest(".unit-card")
+);
+}
+
+if(
+e.target.matches(
+'[data-unit-field="unitType"],[data-unit-field="furnished"],[data-unit-field="kitchens"]'
+)
+){
+updateUnitRules(
 e.target.closest(".unit-card")
 );
 }
@@ -5805,7 +5877,7 @@ data-num="dec"
 
 </div>
 
-<div class="field">
+<div class="field" data-unit-rule="furnished" style="display:none">
 
 <label>
 الوحدة مؤثثة؟
@@ -5824,7 +5896,26 @@ data-unit-field="furnished"
 
 </div>
 
-<div class="field">
+<div class="field" data-unit-rule="furnishType" style="display:none">
+
+<label>
+الأثاث جديد أو مستخدم؟ <span class="req">*</span>
+</label>
+
+<select
+name="furnishType_${unitNumber}"
+data-unit-field="furnishType"
+>
+
+<option value="">اختر</option>
+<option>جديد</option>
+<option>مستخدم</option>
+
+</select>
+
+</div>
+
+<div class="field" data-unit-rule="mezzanine" style="display:none">
 
 <label>
 هل يوجد ميزانين؟
@@ -5833,25 +5924,6 @@ data-unit-field="furnished"
 <select
 name="mezzanine_${unitNumber}"
 data-unit-field="mezzanine"
->
-
-<option value="">اختر</option>
-<option>نعم</option>
-<option>لا</option>
-
-</select>
-
-</div>
-
-<div class="field">
-
-<label>
-هل يوجد دواليب مطبخ؟
-</label>
-
-<select
-name="kitchenCabinets_${unitNumber}"
-data-unit-field="kitchenCabinets"
 >
 
 <option value="">اختر</option>
@@ -5923,6 +5995,25 @@ inputmode="numeric"
 data-num="int"
 data-unit-field="kitchens"
 >
+
+</div>
+
+<div class="field" data-unit-rule="kitchenCabinets" style="display:none">
+
+<label>
+هل يوجد دواليب مطبخ؟
+</label>
+
+<select
+name="kitchenCabinets_${unitNumber}"
+data-unit-field="kitchenCabinets"
+>
+
+<option value="">اختر</option>
+<option>نعم</option>
+<option>لا</option>
+
+</select>
 
 </div>
 
@@ -7032,6 +7123,11 @@ getFieldValue(
 "furnished"
 ),
 
+furnishType:
+getFieldValue(
+"furnishType"
+),
+
 mezzanine:
 getFieldValue(
 "mezzanine"
@@ -7600,6 +7696,10 @@ unit.area+" م²"+(areaProblem(unit.type,unit.area)?" ⚠️ خارج حدود �
 addLine(
 unitLines,
 "الوحدة مؤثثة؟",
+unit.furnishType
+?
+`${unit.furnished} (أثاث ${unit.furnishType})`
+:
 unit.furnished
 );
 
